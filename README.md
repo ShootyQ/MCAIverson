@@ -27,7 +27,7 @@ Routes: `/` (weekly hub), `/learn`, `/progress`, `/families`, `/teacher`. Produc
 
 ## Demo data and future Firebase
 
-All student profiles are fictional. Progress is stored only in browser localStorage, independently per student and week. Profile selection is not authentication. `/teacher` requires an approved Google sign-in, but its contents are still fictional, local demo data. Reset clears all demo profiles and weeks on this browser. External resource visits never count as completed practice.
+The weekly learning profiles (Robin, River, and Sage) are fictional. Their weekly progress is stored only in browser localStorage, independently per student and week. The multiplication arcade uses separate, teacher-created Firebase accounts. Profile selection is not authentication. `/teacher` requires an approved Google sign-in. Its weekly progress example is fictional; its arcade roster and scoreboard use Firebase once the classroom rules are published. Reset clears all demo profiles and weeks on this browser. External resource visits never count as completed practice.
 
 `src/progress.ts` defines the progress service boundary. A later Firebase adapter can replace demo storage after selecting a project and adding authentication, student/teacher authorization, and server-enforced access rules. Do not put real student data into the demo. The Firebase SDK is configured for `mcaiverson` in `src/firebase.ts`. GitHub Pages deployment is configured; Google teacher sign-in is enabled; live student arcade access is implemented and requires publishing the classroom Firestore rules.
 
@@ -58,7 +58,7 @@ Open **Teacher** in the main navigation or **Teacher sign-in** in the footer. `a
 
 The teacher view stays hidden until the Firebase auth observer resolves. Unapproved accounts see an access message and a sign-out button. Sessions use browser-session persistence so a shared computer does not retain the login after its browser session ends. Google sign-in uses a popup and account picker, including on mobile; allow popups for this site if blocked.
 
-This allowlist gates the demo interface only. It does **not** grant Firestore access or substitute for server-enforced database rules. Keep the current deny-all Firestore rules until implementing and testing live student/teacher authorization. No Firebase administrator credentials are needed for Google sign-in, and Google Analytics remains off. For the new arcade, `firestore.rules` supplies the server-enforced access checks; publish those rules before provisioning students.
+The teacher UI allowlist does not substitute for server-enforced database rules. The supplied and emulator-tested classroom Firestore rules now grant the approved teacher roster access and isolate student arcade records. Publish them in Firebase to activate these features. No Firebase administrator credentials are needed for Google sign-in, and Google Analytics remains off. For the new arcade, `firestore.rules` supplies the server-enforced access checks; publish those rules before provisioning students.
 
 ## Week 15 handout update
 

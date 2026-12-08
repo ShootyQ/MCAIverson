@@ -1018,14 +1018,15 @@ function Teacher({
       <PageTitle
         tag="A VIEW FROM THE CLUBHOUSE"
         title="Every explorer, growing."
-        text="A sample teacher overview of practice and optional activities."
+        text="Manage student arcade profiles, class scores, and this week’s learning."
       />
       <div className="demo-panel">
-        <strong>Teacher dashboard demo · fictional students only</strong>
+        <strong>Student arcade accounts and weekly learning</strong>
         <p>
-          You’re signed in to the teacher area. The profiles and progress below
-          are still fictional and saved only on this browser. Live student
-          records are not connected. Weekly materials are updated through Codex.
+          Manage real arcade profiles and class scores below after completing
+          database setup. The separate weekly progress example with Robin,
+          River, and Sage remains fictional and local to this browser. Weekly
+          materials are updated through Codex.
         </p>
       </div>
       <WeekToolbar
