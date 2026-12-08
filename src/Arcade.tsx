@@ -400,16 +400,18 @@ function PlayerArcade({ player }: { player: Player }) {
             {error}
           </p>
         )}
-        <button
-          className="button secondary"
-          onClick={() => {
-            setError("");
-            if (ready) void flush();
-            else setLoadRetry((v) => v + 1);
-          }}
-        >
-          {ready ? "Retry save" : "Retry loading games"}
-        </button>
+        {error && (
+          <button
+            className="button secondary"
+            onClick={() => {
+              setError("");
+              if (ready) void flush();
+              else setLoadRetry((v) => v + 1);
+            }}
+          >
+            {ready ? "Retry save" : "Retry loading games"}
+          </button>
+        )}
       </div>
       {ready && (
         <iframe
@@ -424,9 +426,11 @@ function PlayerArcade({ player }: { player: Player }) {
       <p role="status" className="fine-print">
         {scoreNotice}
       </p>
-      <button className="button secondary" onClick={() => void flushScores()}>
-        Retry score sync
-      </button>
+      {scoreNotice.startsWith("Scores are waiting") && (
+        <button className="button secondary" onClick={() => void flushScores()}>
+          Retry score sync
+        </button>
+      )}
       <Scoreboard uid={player.uid} version={scoreVersion} />
     </>
   );
@@ -585,9 +589,8 @@ export function Scoreboard({ uid, version }: { uid: string; version: number }) {
         </p>
       )}
       <p className="fine-print">
-        {games[game].metric}. Scores are practice results submitted by the game,
-        not proctored assessments. Farm resets do not erase earlier personal
-        bests.
+        {games[game].metric}. Your best result stays on the board. Farm resets
+        do not erase earlier personal bests.
       </p>
     </section>
   );
