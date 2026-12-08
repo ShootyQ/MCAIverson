@@ -58,6 +58,8 @@ const icons = {
   heart: Heart,
   star: Star,
 };
+const TeacherAccess = React.lazy(() => import("./TeacherAccess"));
+
 function App() {
   const [weekId, setWeekId] = useState(weeks[0].id),
     [grade, setGrade] = useState<Grade>("3"),
@@ -115,6 +117,7 @@ function App() {
             ["/learn", "Learn & Play"],
             ["/progress", "My Learning"],
             ["/families", "Families"],
+            ["/teacher", "Teacher"],
           ].map(([path, title]) => (
             <NavLink end={path === "/"} key={path} to={path}>
               {title}
@@ -347,13 +350,24 @@ function App() {
           <Route
             path="/teacher"
             element={
-              <Teacher
-                week={week}
-                grade={grade}
-                setGrade={setGrade}
-                setWeek={setWeekId}
-                revision={revision}
-              />
+              <React.Suspense
+                fallback={
+                  <section className="page-title">
+                    <h1>Teacher sign-in</h1>
+                    <p role="status">Loading sign-in…</p>
+                  </section>
+                }
+              >
+                <TeacherAccess>
+                  <Teacher
+                    week={week}
+                    grade={grade}
+                    setGrade={setGrade}
+                    setWeek={setWeekId}
+                    revision={revision}
+                  />
+                </TeacherAccess>
+              </React.Suspense>
             }
           />
           <Route
@@ -383,7 +397,7 @@ function App() {
         </div>
         <span>Mrs. Iverson’s Classroom · MCA</span>
         <Link to="/teacher">
-          Teacher demo <ArrowUpRight size={13} />
+          Teacher sign-in <ArrowUpRight size={13} />
         </Link>
       </footer>
     </>
@@ -908,9 +922,9 @@ function Teacher({
       <div className="demo-panel">
         <strong>Teacher dashboard demo · fictional students only</strong>
         <p>
-          This page is public demo UI, not a private teacher account. Real
-          student access will be added after Firebase is configured. Weekly
-          materials are updated through Codex.
+          You’re signed in to the teacher area. The profiles and progress below
+          are still fictional and saved only on this browser. Live student
+          records are not connected. Weekly materials are updated through Codex.
         </p>
       </div>
       <WeekToolbar

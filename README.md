@@ -27,9 +27,9 @@ Routes: `/` (weekly hub), `/learn`, `/progress`, `/families`, `/teacher`. Produc
 
 ## Demo data and future Firebase
 
-All student profiles are fictional. Progress is stored only in browser localStorage, independently per student and week. Profile selection is not authentication. `/teacher` is a public demo, not a private area. Reset clears all demo profiles and weeks on this browser. External resource visits never count as completed practice.
+All student profiles are fictional. Progress is stored only in browser localStorage, independently per student and week. Profile selection is not authentication. `/teacher` requires an approved Google sign-in, but its contents are still fictional, local demo data. Reset clears all demo profiles and weeks on this browser. External resource visits never count as completed practice.
 
-`src/progress.ts` defines the progress service boundary. A later Firebase adapter can replace demo storage after selecting a project and adding authentication, student/teacher authorization, and server-enforced access rules. Do not put real student data into the demo. The Firebase SDK is configured for `mcaiverson` in `src/firebase.ts`. GitHub Pages deployment is configured; live student sign-in and database access are not enabled in the UI yet.
+`src/progress.ts` defines the progress service boundary. A later Firebase adapter can replace demo storage after selecting a project and adding authentication, student/teacher authorization, and server-enforced access rules. Do not put real student data into the demo. The Firebase SDK is configured for `mcaiverson` in `src/firebase.ts`. GitHub Pages deployment is configured; Google teacher sign-in is enabled; live student sign-in and database access are not enabled yet.
 
 The existing school resource URLs were preserved from Mrs. Iverson’s Google Site. School calendar and handbook PDFs may require yearly updates. Google Fonts supplies DM Sans and Lora; local sans-serif and serif fallbacks remain available.
 
@@ -51,3 +51,11 @@ Before implementing live student access:
 4. Implement the authenticated progress adapter and teacher membership controls before switching the UI away from demo profiles.
 
 These services can start on Spark. The declared Storage bucket does not initialize Storage or enable uploads. No Cloud Functions or other Blaze-only services are added.
+
+## Teacher Google sign-in
+
+Open **Teacher** in the main navigation or **Teacher sign-in** in the footer. `andrewpcarlson85@gmail.com` is the initial approved account in `src/teacherPolicy.ts`. Access requires a verified Google identity. No password is stored by the application. Firebase creates the Auth user on the first successful Google sign-in; the allowlist does not pre-create a user.
+
+The teacher view stays hidden until the Firebase auth observer resolves. Unapproved accounts see an access message and a sign-out button. Sessions use browser-session persistence so a shared computer does not retain the login after its browser session ends. Google sign-in uses a popup and account picker, including on mobile; allow popups for this site if blocked.
+
+This allowlist gates the demo interface only. It does **not** grant Firestore access or substitute for server-enforced database rules. Keep the current deny-all Firestore rules until implementing and testing live student/teacher authorization. No Firebase administrator credentials are needed for Google sign-in, and Google Analytics remains off.

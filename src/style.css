@@ -1490,3 +1490,46 @@ html {
     transition: none !important;
   }
 }
+
+.teacher-session {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 20px;
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #edf2e5;
+}
+.teacher-session div {
+  min-width: 0;
+  flex: 1;
+}
+.teacher-session span {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.teacher-login {
+  min-height: 360px;
+  max-width: 660px;
+}
+.account-message {
+  overflow-wrap: anywhere;
+}
+.auth-error {
+  color: #8e302b;
+  background: #fff1eb;
+  border: 1px solid #dbb5a8;
+  padding: 16px;
+  border-radius: 7px;
+}
+@media (max-width: 600px) {
+  .teacher-session {
+    flex-wrap: wrap;
+  }
+  .teacher-session .button {
+    margin-left: 35px;
+  }
+}
