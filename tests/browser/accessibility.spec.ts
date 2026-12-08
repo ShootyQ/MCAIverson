@@ -34,7 +34,7 @@ test("keyboard entry, mobile controls, and reduced motion", async ({
       () => getComputedStyle(document.documentElement).scrollBehavior,
     ),
   ).toBe("auto");
-  for (const name of ["Toggle navigation", "3rd grade", "4th grade"]) {
+  for (const name of ["Toggle navigation", "Blue Group", "Red Group"]) {
     const box = await page
       .getByRole("button", { name, exact: true })
       .boundingBox();

@@ -25,21 +25,21 @@ test("weekly practice, undo, persistence, history, profiles and reset", async ({
   await page.getByRole("button", { name: "Reveal verse" }).click();
   await page.getByRole("button", { name: "Practice spelling" }).click();
   for (const word of [
-    "kindness",
-    "helpful",
-    "giving",
-    "friend",
-    "gentle",
-    "thankful",
-    "caring",
-    "share",
+    "Trust",
+    "School",
+    "Farther",
+    "Keep",
+    "Tree",
+    "Never",
+    "Start",
+    "City",
   ]) {
     await page.getByLabel("Type the whole word").fill(word);
     await page.getByRole("button", { name: "Check word" }).click();
     await expect(page.getByText("You got it!", { exact: true })).toBeVisible();
     await page
       .getByRole("button", {
-        name: word === "share" ? "Finish practice" : "Next word",
+        name: word === "City" ? "Finish practice" : "Next word",
       })
       .click();
   }
@@ -48,12 +48,12 @@ test("weekly practice, undo, persistence, history, profiles and reset", async ({
   await page.getByLabel("Type the whole word").fill("wrong");
   await page.getByRole("button", { name: "Check word" }).click();
   await expect(
-    page.getByText("Keep growing! The word is “kindness”."),
+    page.getByText("Keep growing! The word is “Trust”."),
   ).toBeVisible();
   await page.getByRole("link", { name: "My Learning", exact: true }).click();
   await expect(page.getByText("8/8 correct", { exact: false })).toBeVisible();
   await expect(
-    page.getByText("Take a wonder walk", { exact: true }),
+    page.getByText("Find the missing factors", { exact: true }),
   ).toBeVisible();
   await page.getByLabel("Demo student").selectOption("river");
   await expect(
@@ -68,9 +68,9 @@ test("weekly practice, undo, persistence, history, profiles and reset", async ({
   await expect(page.getByRole("button", { name: "Did it! Undo" })).toHaveCount(
     0,
   );
-  await page.getByRole("button", { name: "4th grade", exact: true }).click();
+  await page.getByRole("button", { name: "Red Group", exact: true }).click();
   await expect(
-    page.locator(".word-list > span").filter({ hasText: "compassion" }),
+    page.locator(".word-list > span").filter({ hasText: "Describe" }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "I did this", exact: true })

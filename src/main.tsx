@@ -37,6 +37,7 @@ import {
   familyLinks,
   students,
   type Grade,
+  type SpellingGroup,
   type Week,
 } from "./data";
 import {
@@ -63,14 +64,15 @@ const TeacherAccess = React.lazy(() => import("./TeacherAccess"));
 function App() {
   const [weekId, setWeekId] = useState(weeks[0].id),
     [grade, setGrade] = useState<Grade>("3"),
+    [group, setGroup] = useState<SpellingGroup>("blue"),
     [student, setStudent] = useState("robin"),
     [revision, refresh] = useState(0),
     [menu, setMenu] = useState(false),
     [notice, setNotice] = useState("");
   const week = weeks.find((w) => w.id === weekId)!;
-  const progress = store.read(student, weekId);
+  const progress = store.read(student, week.progressKey ?? weekId);
   const update = (p: Progress) => {
-    const ok = store.write(student, weekId, p);
+    const ok = store.write(student, week.progressKey ?? weekId, p);
     refresh(revision + 1);
     setNotice(
       ok
@@ -132,8 +134,8 @@ function App() {
         <div className="demo-note">
           <Sparkles size={14} />
           <span>
-            Welcome to the demo clubhouse · Sample weekly content & fictional
-            students
+            {week.sample ? "Sample weekly content · " : ""}Progress tracking
+            uses fictional demo students; weekly materials are shown below.
           </span>
         </div>
         <Routes>
@@ -177,6 +179,8 @@ function App() {
                   grade={grade}
                   setGrade={setGrade}
                   setWeek={setWeekId}
+                  group={group}
+                  setGroup={setGroup}
                 />
                 <section className="announcement">
                   <span className="round-icon">
@@ -193,14 +197,28 @@ function App() {
                 <section id="weekly" className="weekly-grid">
                   <Verse week={week} progress={progress} update={update} />
                   <Spelling
-                    key={`${week.id}-${grade}`}
-                    words={week.spelling[grade]}
-                    grade={grade}
+                    key={`${week.id}-${group}`}
+                    words={week.spelling[group]}
+                    group={group}
                     progress={progress}
                     update={update}
                   />
                 </section>
                 <Activities week={week} progress={progress} update={update} />
+                {week.learning && (
+                  <section className="learning-topics">
+                    <div className="eyebrow">GROWING OUR KNOWLEDGE</div>
+                    <h2>What we’re learning.</h2>
+                    <dl>
+                      {week.learning.map((item) => (
+                        <div key={item.subject}>
+                          <dt>{item.subject}</dt>
+                          <dd>{item.topic}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
                 <section className="bottom-grid">
                   <div>
                     <div className="section-heading">
@@ -248,7 +266,8 @@ function App() {
             element={
               <Learn
                 week={week}
-                grade={grade}
+                group={group}
+                setGroup={setGroup}
                 progress={progress}
                 update={update}
               />
@@ -403,16 +422,42 @@ function App() {
     </>
   );
 }
+function GroupPicker({
+  group,
+  setGroup,
+}: {
+  group: SpellingGroup;
+  setGroup: (group: SpellingGroup) => void;
+}) {
+  return (
+    <div className="grade-switch spelling-groups" aria-label="Spelling group">
+      {(["blue", "red"] as SpellingGroup[]).map((g) => (
+        <button
+          key={g}
+          aria-pressed={group === g}
+          className={group === g ? `selected group-${g}` : ""}
+          onClick={() => setGroup(g)}
+        >
+          {g === "blue" ? "Blue Group" : "Red Group"}
+        </button>
+      ))}
+    </div>
+  );
+}
 function WeekToolbar({
   week,
   grade,
   setGrade,
   setWeek,
+  group,
+  setGroup,
 }: {
   week: Week;
   grade: Grade;
   setGrade: (g: Grade) => void;
   setWeek: (id: string) => void;
+  group?: SpellingGroup;
+  setGroup?: (group: SpellingGroup) => void;
 }) {
   return (
     <div className="week-toolbar">
@@ -434,18 +479,22 @@ function WeekToolbar({
           <ChevronDown size={15} />
         </label>
       </div>
-      <div className="grade-switch" aria-label="Spelling grade">
-        {(["3", "4"] as Grade[]).map((g) => (
-          <button
-            key={g}
-            aria-pressed={grade === g}
-            className={grade === g ? "selected" : ""}
-            onClick={() => setGrade(g)}
-          >
-            {g === "3" ? "3rd" : "4th"} grade
-          </button>
-        ))}
-      </div>
+      {group && setGroup ? (
+        <GroupPicker group={group} setGroup={setGroup} />
+      ) : (
+        <div className="grade-switch" aria-label="Grade filter">
+          {(["3", "4"] as Grade[]).map((g) => (
+            <button
+              key={g}
+              aria-pressed={grade === g}
+              className={grade === g ? "selected" : ""}
+              onClick={() => setGrade(g)}
+            >
+              {g === "3" ? "3rd" : "4th"} grade
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -484,7 +533,7 @@ function Verse({ week, progress, update }: PracticeProps) {
         ))}
       </blockquote>
       <p className="verse-reference">
-        {week.reference} <span>· {week.translation}</span>
+        {week.reference} {week.translation && <span>· {week.translation}</span>}
       </p>
       <div className="verse-actions">
         <button
@@ -523,12 +572,12 @@ function Verse({ week, progress, update }: PracticeProps) {
 }
 function Spelling({
   words,
-  grade,
+  group,
   progress,
   update,
 }: {
   words: string[];
-  grade: Grade;
+  group: SpellingGroup;
   progress: Progress;
   update: (p: Progress) => void;
 }) {
@@ -557,7 +606,9 @@ function Spelling({
       </div>
       <div className="spelling-title">
         <h2>Words worth knowing.</h2>
-        <span className="mini-tag">GRADE {grade}</span>
+        <span className="mini-tag">
+          {group === "blue" ? "BLUE GROUP" : "RED GROUP"}
+        </span>
       </div>
       {!mode ? (
         <>
@@ -678,6 +729,11 @@ function Activities({ week, progress, update }: PracticeProps) {
           <span aria-hidden="true"> ↙</span>
         </span>
       </div>
+      {week.raffleNote && (
+        <p className="raffle-note">
+          {week.raffleNote} Marking an activity here does not enter the raffle.
+        </p>
+      )}
       <div className="activity-grid">
         {week.activities.map((a, i) => {
           const Icon = icons[a.icon as keyof typeof icons];
@@ -735,10 +791,14 @@ function PageTitle({
 }
 function Learn({
   week,
-  grade,
+  group,
+  setGroup,
   progress,
   update,
-}: PracticeProps & { grade: Grade }) {
+}: PracticeProps & {
+  group: SpellingGroup;
+  setGroup: (group: SpellingGroup) => void;
+}) {
   const [subject, setSubject] = useState("All");
   return (
     <>
@@ -747,12 +807,13 @@ function Learn({
         title="A little learning. A lot of possibility."
         text="Practice something new, open a book, or set off on a learning adventure."
       />
+      <GroupPicker group={group} setGroup={setGroup} />
       <div className="weekly-grid">
         <Verse week={week} progress={progress} update={update} />
         <Spelling
-          key={`${week.id}-${grade}`}
-          words={week.spelling[grade]}
-          grade={grade}
+          key={`${week.id}-${group}`}
+          words={week.spelling[group]}
+          group={group}
           progress={progress}
           update={update}
         />
@@ -937,7 +998,7 @@ function Teacher({
         {students
           .filter((s) => s.grade === grade)
           .map((s) => {
-            const p = store.read(s.id, week.id);
+            const p = store.read(s.id, week.progressKey ?? week.id);
             return (
               <button
                 className={
@@ -964,7 +1025,10 @@ function Teacher({
             {students.find((s) => s.id === selected)?.name}’s trail · sample
             profile
           </h2>
-          <ProgressView week={week} progress={store.read(selected, week.id)} />
+          <ProgressView
+            week={week}
+            progress={store.read(selected, week.progressKey ?? week.id)}
+          />
         </>
       )}
     </>

@@ -1,4 +1,5 @@
 export type Grade = "3" | "4";
+export type SpellingGroup = "blue" | "red";
 export interface Activity {
   id: string;
   title: string;
@@ -14,92 +15,112 @@ export interface Week {
   verse: string;
   reference: string;
   translation: string;
-  spelling: Record<Grade, string[]>;
+  spelling: Record<SpellingGroup, string[]>;
+  progressKey?: string;
+  sample?: boolean;
+  learning?: { subject: string; topic: string }[];
+  raffleNote?: string;
   activities: Activity[];
   reminders: string[];
 }
 export const weeks: Week[] = [
   {
     id: "2026-12-07",
-    label: "December 7–11, 2026",
-    theme: "Small acts. Big kindness.",
+    progressKey: "2026-12-07-week15",
+    label: "Week 15 · December 7–11, 2026",
+    theme: "This week: Walking Through the Red Sea",
     announcement:
-      "This week, we’re noticing the little ways we can make someone’s day brighter. Let’s learn, explore, and be kind together!",
+      "Practice your memory verse and spelling group’s words, explore this week’s learning, and choose an un-homework activity below.",
     verse:
-      "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you.",
-    reference: "Ephesians 4:32",
-    translation: "KJV",
+      "It was by faith that the people crossed the Red Sea as if it were dry land. The Egyptians also tried to do it, but they were drowned.",
+    reference: "Hebrews 11:29",
+    translation: "",
     spelling: {
-      "3": [
-        "kindness",
-        "helpful",
-        "giving",
-        "friend",
-        "gentle",
-        "thankful",
-        "caring",
-        "share",
+      blue: [
+        "Trust",
+        "School",
+        "Farther",
+        "Keep",
+        "Tree",
+        "Never",
+        "Start",
+        "City",
       ],
-      "4": [
-        "compassion",
-        "generosity",
-        "encourage",
-        "thoughtful",
-        "community",
-        "forgiveness",
-        "gratitude",
-        "neighbor",
+      red: [
+        "Describe",
+        "Transcript",
+        "Spectator",
+        "Respect",
+        "Literacy",
+        "Literally",
+        "Visual",
+        "Invisible",
       ],
     },
     activities: [
       {
-        id: "outside",
-        title: "Take a wonder walk",
-        category: "EXPLORE",
+        id: "week15-factors",
+        title: "Find the missing factors",
+        category: "CHOICE #1 · MATH",
         description:
-          "Head outside with a grown-up. Find three signs of winter and tell someone what you noticed.",
-        icon: "leaf",
+          "Find the missing factors: ___ × 3 = 27; 2 × ___ = 18; ___ × 5 = 45; 3 × ___ = 9.",
+        icon: "star",
       },
       {
-        id: "read",
-        title: "Read somewhere cozy",
-        category: "READ",
+        id: "week15-bookmark",
+        title: "Create a book-inspired bookmark",
+        category: "CHOICE #2 · READING",
         description:
-          "Find a cozy spot and read for 20 minutes. Share your favorite part with someone at home.",
+          "Read a book. Create a bookmark with illustrations and a short summary of the book.",
         icon: "book",
       },
       {
-        id: "create",
-        title: "Make someone smile",
-        category: "CREATE",
-        description:
-          "Make a card or drawing for someone who could use a little kindness.",
+        id: "week15-flower",
+        title: "A flower’s life in a comic",
+        category: "CHOICE #3 · SCIENCE",
+        description: "Create a comic strip about the life cycle of a flower.",
         icon: "pencil",
       },
       {
-        id: "help",
-        title: "Be a helping hand",
-        category: "CONNECT",
+        id: "week15-outside",
+        title: "Notice our impact outdoors",
+        category: "CHOICE #4 · EXPLORE",
         description:
-          "Choose a helpful job at home. Do it with care, then talk about how it helped your family.",
-        icon: "heart",
+          "Go outside. Find one place that humans have had an impact on. Then, find another place that humans have not touched.",
+        icon: "leaf",
       },
       {
-        id: "discover",
-        title: "Kitchen mathematician",
-        category: "DISCOVER",
+        id: "week15-advocate",
+        title: "Practice asking for help",
+        category: "CHOICE #5 · CONNECT",
         description:
-          "Help a grown-up with a recipe. Look for fractions and measure the ingredients together.",
-        icon: "star",
+          "Talk with an adult about how you can advocate for yourself if you feel like you need more help to understand something you’re learning in class.",
+        icon: "heart",
       },
     ],
+    raffleNote:
+      "Fill out 1 raffle ticket for each choice you completed. Return to school and enter to win! Use the paper tickets with your student name and grown-up signature.",
     reminders: [
-      "Bring a book you love for cozy reading.",
-      "Look for a chance to encourage a friend.",
+      "Dec. 10 · MCA Christmas Program",
+      "Dec. 17 · Field Trip",
+      "Dec. 18 · Half Day",
+      "Dec. 21–Jan. 1 · Christmas Break",
+    ],
+    learning: [
+      { subject: "Bible", topic: "Walking Through the Red Sea" },
+      { subject: "Morphology", topic: "Review" },
+      { subject: "Reading", topic: "Far From Shore" },
+      { subject: "Writing", topic: "Narratives" },
+      { subject: "Grammar", topic: "Modal Auxiliary Verbs" },
+      { subject: "Math · 3rd grade", topic: "Multiplication Facts" },
+      { subject: "Math · 4th grade", topic: "Multiply by 2-Digit Numbers" },
+      { subject: "Science", topic: "Ecology" },
+      { subject: "Social Studies", topic: "The Southwest Region" },
     ],
   },
   {
     id: "2026-11-30",
+    sample: true,
     label: "November 30–December 4, 2026",
     theme: "There’s wonder everywhere.",
     announcement:
@@ -109,7 +130,7 @@ export const weeks: Week[] = [
     reference: "Psalm 118:24",
     translation: "KJV",
     spelling: {
-      "3": [
+      blue: [
         "wonder",
         "winter",
         "little",
@@ -119,7 +140,7 @@ export const weeks: Week[] = [
         "nature",
         "learn",
       ],
-      "4": [
+      red: [
         "discover",
         "curiosity",
         "observe",

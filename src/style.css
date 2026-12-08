@@ -1533,3 +1533,69 @@ html {
     margin-left: 35px;
   }
 }
+
+.learning-topics {
+  margin-top: 36px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fffefa;
+}
+.learning-topics h2 {
+  margin: 10px 0 20px;
+}
+.learning-topics dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin: 0;
+}
+.learning-topics dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: #50673e;
+  margin-bottom: 7px;
+}
+.learning-topics dd {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+.raffle-note {
+  background: #f5eedf;
+  border: 1px solid #e6d9bb;
+  padding: 16px 20px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #625539;
+  line-height: 1.7;
+  margin-bottom: 18px;
+}
+.spelling-groups {
+  width: fit-content;
+}
+.spelling-groups .group-blue {
+  color: #28688d;
+  background: #e4eff6;
+}
+.spelling-groups .group-red {
+  color: #8e4036;
+  background: #f9e8e3;
+}
+@media (max-width: 800px) {
+  .learning-topics dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .learning-topics {
+    padding: 22px;
+  }
+  .learning-topics dl {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .learning-topics dd {
+    font-size: 14px;
+  }
+}

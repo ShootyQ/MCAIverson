@@ -21,7 +21,7 @@ Browser checks use `/usr/bin/chromium` by default in this environment. Set `CHRO
 
 ## Weekly updates through Codex
 
-Ask Codex to add a new entry to `src/data.ts` using the supplied verse (including reference and translation), spelling lists for grades 3 and 4, exactly five optional un-homework activities, and reminders. Keep existing week IDs and activity IDs stable. Newest weeks go first. The first entry is the default week. Existing material is sample content, not an actual teacher assignment. Verse quotations in the demo use KJV.
+Ask Codex to add a new entry to `src/data.ts` using the supplied verse (including reference and translation), Blue and Red spelling group lists, exactly five optional un-homework activities, and reminders. Keep existing week IDs and activity IDs stable. Newest weeks go first. The first entry is the default week. Week 15 (December 7–11, 2026) is transcribed from the supplied classroom handouts. Earlier weeks remain sample content. Do not infer a spelling-group-to-grade mapping; the Blue and Red groups are independent from grade filters. Preserve verse wording and only label its translation when supplied.
 
 Routes: `/` (weekly hub), `/learn`, `/progress`, `/families`, `/teacher`. Production hosting must serve `index.html` for unknown routes so direct page links work.
 
@@ -59,3 +59,9 @@ Open **Teacher** in the main navigation or **Teacher sign-in** in the footer. `a
 The teacher view stays hidden until the Firebase auth observer resolves. Unapproved accounts see an access message and a sign-out button. Sessions use browser-session persistence so a shared computer does not retain the login after its browser session ends. Google sign-in uses a popup and account picker, including on mobile; allow popups for this site if blocked.
 
 This allowlist gates the demo interface only. It does **not** grant Firestore access or substitute for server-enforced database rules. Keep the current deny-all Firestore rules until implementing and testing live student/teacher authorization. No Firebase administrator credentials are needed for Google sign-in, and Google Analytics remains off.
+
+## Week 15 handout update
+
+The current week includes Hebrews 11:29, both spelling groups, all five un-homework choices (including the four missing-factor equations), the paper raffle instructions, nine learning topics, and the December school dates. The handout did not name a Bible translation, so none is displayed. Raffle tickets and grown-up signatures remain on paper; the site does not submit entries or collect signatures.
+
+The current week keeps its existing date ID but uses a separate `progressKey` for the real Week 15 materials, preventing earlier sample practice and completion marks from being attributed to these assignments. Earlier local demo data is preserved. New activities have their own stable IDs.
