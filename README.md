@@ -71,3 +71,11 @@ The current week keeps its existing date ID but uses a separate `progressKey` fo
 **Math Arcade** (`/arcade`) imports the playable multiplication games from ShootyQ/Multi, adds teacher-created username/password student profiles, per-student cloud game saves, and a signed-in-class scoreboard. The teacher page includes student provisioning, activation controls, scoreboard access, and a copyable Firestore Rules setup panel.
 
 **One-time activation:** publish the repository’s `firestore.rules` in Firebase Console → Firestore → Rules before creating student profiles. The site explicitly reports denied database access until this is done. See [arcade setup and data access](docs/arcade-import.md) for the exact steps, scoring modes, and test commands. Weekly activity checkoffs remain local demo data.
+
+## Teacher student results
+
+The Teacher page now leads with a real student results view. Choose a username or open `/teacher/students/{uid}` from **View results** in the roster. Reports read that student’s existing arcade snapshot and personal-best score documents, show save/best-update dates, and break down multiplication progress by table and fact. Search, individual refresh, inactive profiles, empty results, and access-error recovery are included. The fictional weekly progress example is collapsed separately.
+
+Farm mastery (five fast unaided correct answers per fact) and the shared Earth Defense/Fact Racers goal (two independent successful answers) are separate measures. The games do not record complete attempts or play duration, so the report does not invent accuracy percentages or time spent. Personal bests are historical; current farm mastery can decrease after a farm reset.
+
+The pure math reporting adapter lives in `src/studentResults.ts`, separate from student selection, Firebase reads, and report presentation. Later practice modules can add their own reports for the selected student without changing existing math game saves. No new Firestore collections or security rules are required for this teacher view; it uses the existing approved-teacher read permissions.

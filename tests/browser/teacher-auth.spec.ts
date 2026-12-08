@@ -1,3 +1,4 @@
+import { mockArcadeService } from "./mockArcadeService";
 import { test, expect } from "@playwright/test";
 import { mockTeacherAuth } from "./mockTeacherAuth";
 
@@ -14,6 +15,7 @@ test("approved Google account opens dashboard, survives reload, and signs out", 
   page,
 }) => {
   await mockTeacherAuth(page, "andrewpcarlson85@gmail.com");
+  await mockArcadeService(page);
   await page.goto("/teacher");
   await page.getByRole("button", { name: "Sign in with Google" }).click();
   await expect(

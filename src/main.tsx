@@ -63,6 +63,7 @@ const TeacherAccess = React.lazy(() => import("./TeacherAccess"));
 
 const Arcade = React.lazy(() => import("./Arcade"));
 const StudentRoster = React.lazy(() => import("./StudentRoster"));
+const TeacherResults = React.lazy(() => import("./TeacherResults"));
 const TeacherScoreboard = React.lazy(() =>
   import("./Arcade").then((module) => ({ default: module.Scoreboard })),
 );
@@ -396,7 +397,7 @@ function App() {
             }
           />
           <Route
-            path="/teacher"
+            path="/teacher/*"
             element={
               <React.Suspense
                 fallback={
@@ -1029,55 +1030,61 @@ function Teacher({
           materials are updated through Codex.
         </p>
       </div>
-      <WeekToolbar
-        week={week}
-        grade={grade}
-        setGrade={setGrade}
-        setWeek={setWeek}
-      />
+      <React.Suspense fallback={<p>Loading student results…</p>}>
+        <TeacherResults />
+      </React.Suspense>
       <React.Suspense fallback={<p>Loading student profiles…</p>}>
         <StudentRoster />
       </React.Suspense>
       <React.Suspense fallback={<p>Loading class scoreboard…</p>}>
         <TeacherScoreboard uid="" version={0} />
       </React.Suspense>
-      <div className="teacher-list">
-        {students
-          .filter((s) => s.grade === grade)
-          .map((s) => {
-            const p = store.read(s.id, week.progressKey ?? week.id);
-            return (
-              <button
-                className={
-                  selected === s.id ? "student-row active" : "student-row"
-                }
-                key={s.id}
-                onClick={() => setSelected(s.id)}
-              >
-                <strong>
-                  {s.name}
-                  <small>Grade {s.grade} · Fictional student</small>
-                </strong>
-                <span>{p.versePractices} verse practices</span>
-                <span>{p.spelling.length} spelling sessions</span>
-                <span>{p.completed.length} optional activities</span>
-                <ArrowRight size={17} />
-              </button>
-            );
-          })}
-      </div>
-      {students.find((s) => s.id === selected)?.grade === grade && (
-        <>
-          <h2 className="detail-title">
-            {students.find((s) => s.id === selected)?.name}’s trail · sample
-            profile
-          </h2>
-          <ProgressView
-            week={week}
-            progress={store.read(selected, week.progressKey ?? week.id)}
-          />
-        </>
-      )}
+      <details className="weekly-demo">
+        <summary>Weekly progress demo · fictional students</summary>
+        <WeekToolbar
+          week={week}
+          grade={grade}
+          setGrade={setGrade}
+          setWeek={setWeek}
+        />
+        <div className="teacher-list">
+          {students
+            .filter((s) => s.grade === grade)
+            .map((s) => {
+              const p = store.read(s.id, week.progressKey ?? week.id);
+              return (
+                <button
+                  className={
+                    selected === s.id ? "student-row active" : "student-row"
+                  }
+                  key={s.id}
+                  onClick={() => setSelected(s.id)}
+                >
+                  <strong>
+                    {s.name}
+                    <small>Grade {s.grade} · Fictional student</small>
+                  </strong>
+                  <span>{p.versePractices} verse practices</span>
+                  <span>{p.spelling.length} spelling sessions</span>
+                  <span>{p.completed.length} optional activities</span>
+                  <ArrowRight size={17} />
+                </button>
+              );
+            })}
+        </div>
+        {students.find((s) => s.id === selected)?.grade === grade && (
+          <>
+            <h2 className="detail-title">
+              {students.find((s) => s.id === selected)?.name}’s trail · sample
+              profile
+            </h2>
+            <ProgressView
+              week={week}
+              progress={store.read(selected, week.progressKey ?? week.id)}
+            />
+          </>
+        )}
+      </details>
     </>
   );
 }

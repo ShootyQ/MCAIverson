@@ -1,3 +1,4 @@
+import { mockArcadeService } from "./mockArcadeService";
 import { mockTeacherAuth } from "./mockTeacherAuth";
 import { test, expect } from "@playwright/test";
 test("weekly practice, undo, persistence, history, profiles and reset", async ({
@@ -83,6 +84,7 @@ test("weekly practice, undo, persistence, history, profiles and reset", async ({
 });
 test("routes, external resources and teacher filters", async ({ page }) => {
   await mockTeacherAuth(page, "andrewpcarlson85@gmail.com");
+  await mockArcadeService(page);
   await page.goto("/learn");
   await page.getByLabel("Subject").selectOption("Reading");
   await expect(page.getByRole("link", { name: /Epic!/ })).toBeVisible();
@@ -94,6 +96,9 @@ test("routes, external resources and teacher filters", async ({ page }) => {
   );
   await page.goto("/teacher");
   await page.getByRole("button", { name: "Sign in with Google" }).click();
+  await page
+    .getByText("Weekly progress demo · fictional students", { exact: true })
+    .click();
   await expect(page.getByRole("button", { name: /Robin/ })).toBeVisible();
   await page.getByRole("button", { name: "4th grade", exact: true }).click();
   await page.getByRole("button", { name: /River/ }).click();

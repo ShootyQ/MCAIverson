@@ -207,3 +207,42 @@ export async function setPlayerActive(uid: string, active: boolean) {
   const db = await getClassroomDatabase();
   await setDoc(doc(db, "players", uid), { active }, { merge: true });
 }
+
+// Teacher-only reads use the same saved snapshots as the student's arcade.
+// Firestore enforces teacher access; this never loads another student's Auth data.
+export async function loadStudentResults(
+  uid: string,
+): Promise<import("./studentResults").StudentGameResults> {
+  const db = await getClassroomDatabase();
+  const [snapshot, results] = await Promise.all([
+    getDoc(doc(db, "players", uid, "arcade", "state")),
+    getDocs(
+      query(collection(db, "scores"), where("uid", "==", uid), limit(200)),
+    ),
+  ]);
+  function iso(value: unknown): string | null {
+    if (
+      value &&
+      typeof value === "object" &&
+      "toDate" in value &&
+      typeof value.toDate === "function"
+    ) {
+      const date = value.toDate();
+      if (date instanceof Date && Number.isFinite(date.getTime()))
+        return date.toISOString();
+    }
+    return null;
+  }
+  const state = snapshot.data();
+  return {
+    state: validState(state?.state) ? state.state : {},
+    savedAt: iso(state?.updatedAt),
+    scores: results.docs.map(
+      (d) =>
+        ({
+          ...d.data(),
+          updatedAt: iso(d.data().updatedAt),
+        }) as import("./studentResults").StudentGameResults["scores"][number],
+    ),
+  };
+}

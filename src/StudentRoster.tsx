@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
   createPlayer,
@@ -22,7 +23,7 @@ export default function StudentRoster() {
     void load();
   }, []);
   return (
-    <section className="student-roster white-panel">
+    <section id="student-accounts" className="student-roster white-panel">
       <h2>Student arcade profiles</h2>
       <p>
         Create a unique classroom username and give the password to that
@@ -88,6 +89,7 @@ export default function StudentRoster() {
               `Created ${player.username}. Give this student the password you chose.`,
             );
             await load();
+            window.dispatchEvent(new Event("classroom-roster-updated"));
           } catch (error) {
             setError(arcadeError(error));
           } finally {
@@ -136,7 +138,12 @@ export default function StudentRoster() {
       <ul className="roster-list">
         {players.map((p) => (
           <li key={p.uid}>
-            <strong>{p.username}</strong>
+            <Link
+              className="text-link"
+              to={`/teacher/students/${encodeURIComponent(p.uid)}`}
+            >
+              <strong>{p.username}</strong> · View results
+            </Link>
             <span>{p.active ? "Active" : "Inactive"}</span>
             <button
               className="button secondary"
@@ -147,6 +154,7 @@ export default function StudentRoster() {
                 try {
                   await setPlayerActive(p.uid, !p.active);
                   await load();
+                  window.dispatchEvent(new Event("classroom-roster-updated"));
                 } catch (e) {
                   setError(arcadeError(e));
                 } finally {
