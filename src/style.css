@@ -1599,3 +1599,224 @@ html {
     font-size: 14px;
   }
 }
+
+.account-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 18px;
+  margin: 24px 0;
+}
+.account-form label,
+.score-filters label,
+.custom-tables {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.account-form input,
+.score-filters select,
+.custom-tables input {
+  min-height: 46px;
+  max-width: 100%;
+  border: 1px solid #a7b79b;
+  border-radius: 6px;
+  padding: 10px;
+  background: white;
+  color: var(--green);
+}
+.account-form h2,
+.account-form > p {
+  width: 100%;
+  margin-bottom: 0;
+}
+.student-login {
+  max-width: 650px;
+}
+.student-roster {
+  margin: 30px 0;
+}
+.student-roster > p,
+.rules-setup p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.rules-setup {
+  margin-top: 20px;
+  padding: 16px;
+  background: #f1f3e9;
+  border-radius: 6px;
+}
+.rules-setup summary {
+  cursor: pointer;
+  min-height: 30px;
+  font-weight: 600;
+}
+.rules-setup textarea {
+  display: block;
+  width: 100%;
+  margin: 15px 0;
+  padding: 12px;
+  font: 11px monospace;
+}
+.rules-setup a,
+.student-login a {
+  text-decoration: underline;
+}
+.roster-list {
+  list-style: none;
+  padding: 0;
+}
+.roster-list li {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+.roster-list strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.arcade-frame {
+  width: 100%;
+  height: 950px;
+  height: max(850px, 95dvh);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #10101b;
+  display: block;
+}
+.arcade-save {
+  margin: 20px 0;
+}
+.arcade-save > p {
+  font-size: 12px;
+}
+.scoreboard {
+  margin: 30px 0;
+}
+.score-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  margin: 22px 0;
+}
+.scoreboard > p {
+  font-size: 13px;
+}
+.score-list {
+  list-style: none;
+  margin: 20px 0;
+  padding: 0;
+}
+.score-list li {
+  display: grid;
+  grid-template-columns: 45px 1fr auto;
+  gap: 15px;
+  padding: 17px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.score-list strong {
+  overflow-wrap: anywhere;
+}
+.your-score {
+  background: #edf2e3;
+  border-radius: 6px;
+}
+.custom-tables {
+  max-width: 330px;
+}
+.arcade-invitation {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 23px;
+  background: #eaf0df;
+  border: 1px solid #d4ddc5;
+  border-radius: 9px;
+  margin: 23px 0;
+}
+.arcade-invitation > span {
+  font-size: 40px;
+  font-family: Georgia, serif;
+}
+.arcade-invitation div {
+  flex: 1;
+}
+.arcade-invitation p {
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+@media (max-width: 1050px) {
+  header {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  .account-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .account-form label {
+    width: 100%;
+  }
+  .roster-list li {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .arcade-frame {
+    height: 1000px;
+  }
+  .score-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .score-filters select {
+    width: 100%;
+  }
+  .arcade-invitation {
+    padding: 18px;
+    gap: 12px;
+  }
+}
+.arcade-frame {
+  height: calc(100dvh - 24px);
+  min-height: 600px;
+  max-height: 1000px;
+}
+.score-table-options {
+  margin: 20px 0;
+}
+.score-table-options summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+  font-size: 13px;
+}
+.score-table-options p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.score-table-picker {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.score-table-picker label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #eef2e5;
+  border-radius: 6px;
+}
+@media (max-width: 600px) {
+  .score-table-picker {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

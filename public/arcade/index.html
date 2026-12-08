@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multiply Arcade</title>
+<link rel="stylesheet" href="styles.css">
+<script src="classroom-bridge.js" defer></script>
+</head>
+<body>
+<header class="bar"><div class="shell nav">
+  <a class="brand" href="#hub" aria-label="Multiply Arcade home"><span class="logo">×</span> Multiply<span class="accent">Arcade</span></a>
+  <nav aria-label="Main navigation"><a href="#hub" id="nav-hub">Games</a><a href="#progress" id="nav-progress">My progress</a></nav>
+</div></header>
+<main class="shell">
+  <section id="hub">
+    <div class="intro"><h1>Game <span class="accent">hub</span></h1><p>Play your way through the 1–12 times tables.</p></div>
+    <section class="hero">
+      <div class="hero-copy"><div class="tag"><span></span> Ready to play</div><h2>Earth<br>Defense</h2><p>Incoming space monsters! Solve the facts on their ships to blast them away and protect Earth.</p><a class="primary" href="#play">▶ &nbsp; Play Earth Defense</a></div>
+    </section>
+    <section class="collection" aria-labelledby="collection-title">
+      <h2 id="collection-title">Choose a game</h2>
+      <div class="cards">
+        <a class="card live" href="#play"><span class="icon space">🚀</span><span class="card-name">Earth Defense</span><span class="status">Play now <span aria-hidden="true">→</span></span></a>
+        <a class="card live racer-card" href="#race"><span class="icon racing">🏎️</span><span class="card-name">Fact Racers</span><span class="status">Play now <span aria-hidden="true">→</span></span></a>
+        <a class="card live farm-card" href="#farm"><span class="icon farm-icon">🐮</span><span class="card-name">Multiplication Farm</span><span class="status">Play now <span aria-hidden="true">→</span></span></a>
+        <a class="card live pinball-card" href="#pinball"><span class="icon pinball-icon">🪐</span><span class="card-name">Number Pinball</span><span class="status">Play now <span aria-hidden="true">→</span></span></a>
+        <article class="card"><span class="icon detective">🔎</span><span class="card-name">Multiplication Detective</span><span class="status">Coming soon</span></article>
+        <article class="card"><span class="icon garden">🌻</span><span class="card-name">Garden of Giants</span><span class="status">Coming soon</span></article>
+        <article class="card"><span class="icon potion">🧪</span><span class="card-name">Potion Kitchen</span><span class="status">Coming soon</span></article>
+      </div>
+    </section>
+  </section>
+  <section id="play" class="battle" aria-label="Earth Defense" hidden>
+    <div class="battle-hud">
+      <a class="back" href="#hub" aria-label="Back to game hub">← Hub</a>
+      <div class="battle-stats" id="battle-stats" tabindex="-1">
+        <span>Score <strong id="score">0</strong></span>
+        <span>♥ <strong id="lives" aria-label="6 lives remaining">6</strong></span>
+      </div>
+      <div class="battle-actions">
+        <button type="button" id="tables-button" class="secondary" aria-controls="tables-panel">Tables</button>
+        <button type="button" id="fullscreen-button" class="secondary fullscreen-toggle" data-fullscreen aria-label="Enter fullscreen" title="Enter fullscreen" hidden><span aria-hidden="true">⛶</span></button>
+      </div>
+    </div>
+    <div class="arena">
+      <div id="monsters" class="monsters" aria-label="Incoming multiplication monsters"></div>
+      <div class="shield" id="shield" aria-hidden="true"></div>
+      <div class="ship" id="ship" aria-hidden="true">🚀</div>
+      <div class="battle-overlay" id="hint-panel" hidden>
+        <div class="battle-dialog" role="dialog" aria-labelledby="hint-title">
+          <h2 id="hint-title">Hint</h2>
+          <div id="hint"></div>
+          <button class="primary" id="resume">Back to battle</button>
+        </div>
+      </div>
+      <div class="battle-overlay" id="result" hidden>
+        <div class="battle-dialog">
+          <h2>Game over</h2>
+          <p id="final-score"></p>
+          <button class="primary" id="replay">Play again</button>
+        </div>
+      </div>
+    </div>
+    <div class="battle-controls">
+      <div class="answer-row">
+        <button class="secondary" id="hint-button" type="button" aria-controls="hint-panel">Hint</button>
+        <output id="answer" aria-label="Your answer">—</output>
+        <button class="secondary" id="clear" type="button">Clear</button>
+      </div>
+      <p id="feedback" role="status" aria-live="polite">Type an answer to hit a monster.</p>
+      <div id="keypad" class="keypad" aria-label="Number pad"></div>
+    </div>
+  </section>
+  <section id="race" class="battle race" aria-label="Fact Racers" hidden>
+    <div class="battle-hud race-hud">
+      <a class="back" href="#hub" aria-label="Back to game hub">← Hub</a>
+      <div class="race-stats" id="race-stats" tabindex="-1">
+        <span id="race-lap">Lap 1 / 2</span>
+        <strong id="race-place">1st / 5</strong>
+      </div>
+      <div class="battle-actions">
+        <button type="button" id="race-tables" class="secondary" aria-controls="tables-panel">Tables</button>
+        <button type="button" class="secondary fullscreen-toggle" data-fullscreen aria-label="Enter fullscreen" title="Enter fullscreen" hidden><span aria-hidden="true">⛶</span></button>
+      </div>
+    </div>
+    <div class="race-course">
+      <canvas id="race-track" role="img" aria-label="Top-down circuit with your car racing four rivals"></canvas>
+      <div class="race-meter"><span id="race-round">Round 1</span><label for="race-speed">Speed</label><meter id="race-speed" min="0" max="1" value="0"></meter><button type="button" class="secondary" id="race-garage-button" aria-controls="race-garage">Garage</button></div>
+      <div class="battle-overlay" id="race-result" hidden>
+        <div class="battle-dialog">
+          <h2>Race finished!</h2>
+          <p id="race-summary" role="status"></p>
+          <button type="button" class="primary" id="race-replay">Next round</button>
+        </div>
+      </div>
+    </div>
+    <div class="battle-controls race-controls">
+      <div class="race-answer-row">
+        <span id="race-question" aria-live="polite"></span>
+        <output id="race-answer" aria-label="Race answer">—</output>
+        <button type="button" class="secondary" id="race-clear">Clear</button>
+      </div>
+      <p id="race-feedback" role="status">Answer to start racing.</p>
+      <div id="race-keypad" class="keypad" aria-label="Race number pad"></div>
+    </div>
+  </section>
+  <section id="farm" class="battle farm" aria-label="Multiplication Farm" hidden>
+    <div class="battle-hud farm-hud">
+      <a class="back" href="#hub" aria-label="Back to game hub">← Hub</a>
+      <strong id="farm-title" tabindex="-1">Multiplication Farm</strong>
+      <div class="battle-actions">
+        <button class="secondary" id="farm-progress-button" type="button">Mastery</button>
+        <button type="button" class="secondary fullscreen-toggle" data-fullscreen aria-label="Enter fullscreen" title="Enter fullscreen" hidden><span aria-hidden="true">⛶</span></button>
+      </div>
+    </div>
+    <div class="farm-world">
+      <canvas id="farm-scene" aria-label="Isometric farm" aria-description="Tap an animal or use the arrow keys to see its name and age." role="img" tabindex="0"></canvas>
+      <span id="farm-question" aria-live="polite"></span>
+      <div id="farm-animal-card" hidden>
+        <div id="farm-animal-details" role="status"><strong id="farm-animal-name"></strong><span id="farm-animal-age"></span></div>
+        <button type="button" id="farm-animal-close" aria-label="Close animal details">×</button>
+      </div>
+      <div class="farm-viewbar">
+        <label for="farm-area">View</label>
+        <select id="farm-area"><option value="0">Pens</option></select>
+        <p class="farm-herd" id="farm-herd"></p>
+      </div>
+      <div class="battle-overlay" id="farm-milestone" hidden>
+        <div class="battle-dialog">
+          <h2 id="farm-milestone-title"></h2>
+          <p id="farm-milestone-text"></p>
+          <p id="farm-decoration-unlock" hidden></p>
+          <button class="secondary" id="farm-milestone-trial" type="button">Try a timed trial</button>
+          <button class="primary" id="farm-next-table" type="button">Next table</button>
+          <button class="secondary" id="farm-review" type="button" hidden>Review all tables</button>
+        </div>
+      </div>
+    </div>
+    <div class="battle-controls farm-controls">
+      <div class="farm-answer-row">
+        <output id="farm-answer" aria-label="Farm answer">—</output>
+        <button type="button" class="secondary" id="farm-clear">Clear</button>
+        <button type="button" class="primary" id="farm-check">Check</button>
+      </div>
+      <p id="farm-feedback" role="status"></p>
+      <div id="farm-raid" hidden>
+        <span id="farm-raid-target"></span>
+        <strong id="farm-raid-timer"></strong>
+      </div>
+      <div class="farm-practice-actions">
+        <button type="button" class="secondary" id="farm-hint">Hint</button>
+        <button type="button" class="secondary" id="farm-auto-check" aria-pressed="false">Auto-check</button>
+        <button type="button" class="secondary" id="farm-continue" hidden>Next fact</button>
+        <span id="farm-table-progress"></span>
+      </div>
+      <div id="farm-keypad" class="keypad" aria-label="Farm number pad"></div>
+    </div>
+  </section>
+  <section id="pinball" class="battle pinball" aria-label="Number Pinball" hidden>
+    <div class="battle-hud pinball-hud">
+      <a class="back" href="#hub" aria-label="Back to game hub">← Hub</a>
+      <div class="pinball-stats" id="pinball-stats" tabindex="-1">
+        <span>Score <strong id="pinball-score">0</strong></span>
+        <span>Ball <strong id="pinball-ball-count">1/3</strong></span>
+      </div>
+      <div class="battle-actions">
+        <button type="button" class="secondary" id="pinball-tables" aria-controls="tables-panel">Tables</button>
+        <button type="button" class="secondary fullscreen-toggle" data-fullscreen aria-label="Enter fullscreen" title="Enter fullscreen" hidden>⛶</button>
+      </div>
+    </div>
+    <div class="pinball-field">
+      <canvas id="pinball-table" role="img" aria-label="Black Hole pinball table with a wormhole and three star bumpers"></canvas>
+      <div id="pinball-prompts" aria-live="polite">
+        <span id="pinball-prompt-left"></span>
+        <span id="pinball-prompt-right" hidden></span>
+      </div>
+      <div class="battle-overlay" id="pinball-result" hidden>
+        <div class="battle-dialog">
+          <h2>Game over</h2><p id="pinball-final"></p>
+          <button type="button" class="primary" id="pinball-replay">Play again</button>
+        </div>
+      </div>
+    </div>
+    <div class="pinball-controls">
+      <p id="pinball-status" role="status">Solve the fact to launch.</p>
+      <div class="pinball-buttons" hidden>
+        <button type="button" class="secondary pinball-flipper" id="pinball-left">← Left</button>
+        <button type="button" class="secondary pinball-flipper" id="pinball-right">Right →</button>
+      </div>
+      <div id="pinball-math">
+        <div class="pinball-answer-row">
+          <output id="pinball-answer" aria-label="Pinball answer">—</output>
+          <span id="pinball-countdown" hidden></span>
+          <button type="button" class="secondary" id="pinball-clear">Clear</button>
+        </div>
+        <div class="keypad" id="pinball-keypad" aria-label="Pinball number pad"></div>
+      </div>
+    </div>
+  </section>
+  <dialog class="battle-dialog" id="race-garage" aria-labelledby="race-garage-title">
+    <h2 id="race-garage-title">Garage</h2>
+    <canvas id="race-car-preview" width="360" height="156" role="img" aria-label="Your car preview"></canvas>
+    <div id="race-car-types" aria-label="Car type"></div>
+    <div class="race-paint">
+      <div id="race-color-wheel" aria-hidden="true"><span id="race-color-marker"></span></div>
+      <div class="race-paint-fields">
+        <label for="race-car-color">Paint color</label>
+        <input type="color" id="race-car-color" value="#ffcc52">
+        <label for="race-paint-brightness">Brightness</label>
+        <input type="range" id="race-paint-brightness" min="0" max="100" value="100">
+      </div>
+    </div>
+    <button type="button" class="primary" id="race-garage-done">Done</button>
+  </dialog>
+  <dialog class="battle-dialog" id="farm-progress" aria-labelledby="farm-progress-title">
+    <h2 id="farm-progress-title">Farm mastery</h2>
+    <p>A fact is mastered after 5 unaided correct answers, each under 5 seconds.</p>
+    <label for="farm-table-report">Times table</label>
+    <select id="farm-table-report"></select>
+    <ul id="farm-facts"></ul>
+    <button type="button" class="secondary" id="farm-progress-close">Back to farm</button>
+    <button type="button" class="primary" id="farm-trials-open">Trials</button>
+    <button type="button" class="secondary" id="farm-reset" aria-controls="farm-reset-confirm" aria-expanded="false">Reset farm and progress</button>
+    <div id="farm-reset-confirm" hidden>
+      <p>This removes every animal, clears farm mastery, and erases trial records and awards on this browser.</p>
+      <button type="button" class="secondary" id="farm-reset-cancel">Cancel</button>
+      <button type="button" class="secondary" id="farm-reset-apply">Erase farm and progress</button>
+    </div>
+  </dialog>
+  <dialog id="farm-trials" aria-labelledby="trials-title">
+    <header class="trials-header">
+      <button type="button" class="secondary" id="trials-close">← Farm</button>
+      <h2 id="trials-title" tabindex="-1">Timed Trials</h2>
+    </header>
+    <div class="trials-body">
+      <section id="trials-lobby">
+        <p id="trials-notice" role="status"></p>
+        <p>30 facts. Type or tap the answer to advance.</p>
+        <p class="trials-targets" id="trials-targets"></p>
+        <div id="trials-choices"></div>
+        <div class="trials-actions">
+          <button type="button" class="primary" id="trials-start">Start trial</button>
+          <button type="button" class="secondary" id="trials-barn">Trophy Barn</button>
+        </div>
+        <p id="trials-barn-note">Earn an award to open the Trophy Barn.</p>
+      </section>
+      <section id="trials-run" hidden>
+        <div class="trials-hud"><span id="trials-progress"></span><time id="trials-time">0.000s</time></div>
+        <p id="trials-question" aria-live="polite"></p>
+        <div class="trials-input">
+          <output id="trials-answer" aria-label="Trial answer">—</output>
+          <button type="button" class="secondary" id="trials-clear">Clear</button>
+        </div>
+        <p id="trials-feedback" role="status"></p>
+        <div class="keypad" id="trials-keypad" aria-label="Trial number pad"></div>
+        <button type="button" class="secondary" id="trials-quit">End run</button>
+      </section>
+      <section id="trials-result" hidden>
+        <h3 id="trials-result-title" tabindex="-1">Run complete</h3>
+        <p id="trials-summary"></p>
+        <p id="trials-result-note"></p>
+        <div id="trials-new-awards" class="award-row"></div>
+        <div class="trials-actions">
+          <button type="button" class="primary" id="trials-again">Race the clock again</button>
+          <button type="button" class="secondary" id="trials-return">All trials</button>
+          <button type="button" class="secondary" id="trials-result-barn" hidden>Trophy Barn</button>
+        </div>
+      </section>
+      <section id="trials-collection" hidden>
+        <div class="trials-actions"><button type="button" class="secondary" id="trials-collection-back">← Trials</button></div>
+        <div id="trials-grand-display"></div>
+        <div id="trials-shelves"></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="tables-panel" class="battle-dialog" aria-labelledby="tables-title">
+      <form id="tables-form">
+        <h2 id="tables-title">Choose times tables</h2>
+        <fieldset class="table-picker" id="table-picker">
+          <legend>Pick one or more.</legend>
+        </fieldset>
+        <p id="table-message" role="status"></p>
+        <div class="table-actions">
+          <button type="button" class="secondary" id="all-tables">Select all</button>
+          <button type="button" class="secondary" id="close-tables">Cancel</button>
+          <button type="submit" class="primary">Start new round</button>
+        </div>
+      </form>
+  </dialog>
+  <section id="progress" hidden>
+    <a class="back" href="#hub">← Game hub</a>
+    <div class="intro"><h1>My <span class="accent">progress</span></h1><p>Each square lights up after two correct answers without a hint. Progress is saved to your signed-in classroom profile.</p></div>
+    <p id="mastery"></p>
+    <div class="grid-wrap"><table id="facts" aria-label="Multiplication practice chart"></table></div>
+  </section>
+</main>
+</body>
+</html>

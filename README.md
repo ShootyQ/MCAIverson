@@ -29,7 +29,7 @@ Routes: `/` (weekly hub), `/learn`, `/progress`, `/families`, `/teacher`. Produc
 
 All student profiles are fictional. Progress is stored only in browser localStorage, independently per student and week. Profile selection is not authentication. `/teacher` requires an approved Google sign-in, but its contents are still fictional, local demo data. Reset clears all demo profiles and weeks on this browser. External resource visits never count as completed practice.
 
-`src/progress.ts` defines the progress service boundary. A later Firebase adapter can replace demo storage after selecting a project and adding authentication, student/teacher authorization, and server-enforced access rules. Do not put real student data into the demo. The Firebase SDK is configured for `mcaiverson` in `src/firebase.ts`. GitHub Pages deployment is configured; Google teacher sign-in is enabled; live student sign-in and database access are not enabled yet.
+`src/progress.ts` defines the progress service boundary. A later Firebase adapter can replace demo storage after selecting a project and adding authentication, student/teacher authorization, and server-enforced access rules. Do not put real student data into the demo. The Firebase SDK is configured for `mcaiverson` in `src/firebase.ts`. GitHub Pages deployment is configured; Google teacher sign-in is enabled; live student arcade access is implemented and requires publishing the classroom Firestore rules.
 
 The existing school resource URLs were preserved from Mrs. Iverson’s Google Site. School calendar and handbook PDFs may require yearly updates. Google Fonts supplies DM Sans and Lora; local sans-serif and serif fallbacks remain available.
 
@@ -58,10 +58,16 @@ Open **Teacher** in the main navigation or **Teacher sign-in** in the footer. `a
 
 The teacher view stays hidden until the Firebase auth observer resolves. Unapproved accounts see an access message and a sign-out button. Sessions use browser-session persistence so a shared computer does not retain the login after its browser session ends. Google sign-in uses a popup and account picker, including on mobile; allow popups for this site if blocked.
 
-This allowlist gates the demo interface only. It does **not** grant Firestore access or substitute for server-enforced database rules. Keep the current deny-all Firestore rules until implementing and testing live student/teacher authorization. No Firebase administrator credentials are needed for Google sign-in, and Google Analytics remains off.
+This allowlist gates the demo interface only. It does **not** grant Firestore access or substitute for server-enforced database rules. Keep the current deny-all Firestore rules until implementing and testing live student/teacher authorization. No Firebase administrator credentials are needed for Google sign-in, and Google Analytics remains off. For the new arcade, `firestore.rules` supplies the server-enforced access checks; publish those rules before provisioning students.
 
 ## Week 15 handout update
 
 The current week includes Hebrews 11:29, both spelling groups, all five un-homework choices (including the four missing-factor equations), the paper raffle instructions, nine learning topics, and the December school dates. The handout did not name a Bible translation, so none is displayed. Raffle tickets and grown-up signatures remain on paper; the site does not submit entries or collect signatures.
 
 The current week keeps its existing date ID but uses a separate `progressKey` for the real Week 15 materials, preventing earlier sample practice and completion marks from being attributed to these assignments. Earlier local demo data is preserved. New activities have their own stable IDs.
+
+## Live multiplication arcade
+
+**Math Arcade** (`/arcade`) imports the playable multiplication games from ShootyQ/Multi, adds teacher-created username/password student profiles, per-student cloud game saves, and a signed-in-class scoreboard. The teacher page includes student provisioning, activation controls, scoreboard access, and a copyable Firestore Rules setup panel.
+
+**One-time activation:** publish the repository’s `firestore.rules` in Firebase Console → Firestore → Rules before creating student profiles. The site explicitly reports denied database access until this is done. See [arcade setup and data access](docs/arcade-import.md) for the exact steps, scoring modes, and test commands. Weekly activity checkoffs remain local demo data.

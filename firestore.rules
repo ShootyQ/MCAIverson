@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function teacher() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email == 'andrewpcarlson85@gmail.com'
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function member() {
+      return signedIn() && exists(/databases/$(database)/documents/players/$(request.auth.uid))
+        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.active == true;
+    }
+    function owner(uid) { return signedIn() && request.auth.uid == uid && member(); }
+    match /usernames/{username} {
+      allow read: if teacher();
+      allow create: if teacher() && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid is string
+        && username.matches('^[a-z][a-z0-9_-]{2,23}$')
+        && getAfter(/databases/$(database)/documents/players/$(request.resource.data.uid)).data.username == username;
+    }
+    match /players/{uid} {
+      allow get: if teacher() || (signedIn() && request.auth.uid == uid);
+      allow list: if teacher();
+      allow create: if teacher()
+        && request.resource.data.keys().hasOnly(['username','active','createdAt'])
+        && request.resource.data.username.matches('^[a-z][a-z0-9_-]{2,23}$')
+        && request.resource.data.active == true && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
+      allow update: if teacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+        && request.resource.data.active is bool;
+      match /arcade/{stateId} {
+        allow read: if teacher() || owner(uid);
+        allow create, update: if stateId == 'state' && owner(uid)
+          && request.resource.data.keys().hasOnly(['state','revision','updatedAt'])
+          && request.resource.data.state is map && request.resource.data.state.size() <= 12
+          && request.resource.data.state.keys().hasOnly(['multiply-arcade-progress-v1','multiply-arcade-tables','multiply-arcade-racer-car','multiply-arcade-farm-v1','multiply-arcade-farm-auto-check'])
+          && request.resource.data.revision is int
+          && request.resource.data.revision == (resource == null ? 1 : resource.data.revision + 1)
+          && request.resource.data.updatedAt == request.time;
+      }
+    }
+    match /scores/{scoreId} {
+      allow read: if teacher() || member();
+      function validScore() {
+        let d = request.resource.data;
+        return member() && d.keys().hasOnly(['uid','username','game','board','value','updatedAt'])
+          && d.uid == request.auth.uid
+          && d.username == get(/databases/$(database)/documents/players/$(request.auth.uid)).data.username
+          && d.game in ['earth','race','farm','pinball','trials']
+          && d.board is string && d.board.size() <= 40 && d.board.matches('^(all|mixed|[0-9]+(-[0-9]+)*)$')
+          && scoreId == d.uid + '_' + d.game + '_' + d.board
+          && d.value is int && d.value >= 0 && d.value <= 10000000
+          && (d.game != 'farm' || (d.value <= 144 && d.board == 'all'))
+          && (d.game != 'trials' || d.value > 0)
+          && d.updatedAt == request.time;
+      }
+      allow create: if validScore();
+      allow update: if validScore()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['value','updatedAt'])
+        && (resource.data.game == 'trials' ? request.resource.data.value < resource.data.value : request.resource.data.value > resource.data.value);
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

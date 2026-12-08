@@ -1,0 +1,203 @@
+import { before, after, beforeEach, test } from "node:test";
+import { readFileSync } from "node:fs";
+import {
+  initializeTestEnvironment,
+  assertSucceeds,
+  assertFails,
+  type RulesTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import {
+  doc,
+  setDoc,
+  getDoc,
+  getDocs,
+  collection,
+  query,
+  where,
+  serverTimestamp,
+  writeBatch,
+} from "firebase/firestore";
+let env: RulesTestEnvironment;
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-mcaiverson",
+    firestore: {
+      host: "127.0.0.1",
+      port: 8088,
+      rules: readFileSync("firestore.rules", "utf8"),
+    },
+  });
+});
+after(async () => env?.cleanup());
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore();
+    for (const [uid, username] of [
+      ["fox", "littlefox"],
+      ["owl", "wiseowl"],
+      ["inactive", "sleepyowl"],
+    ])
+      await setDoc(doc(db, "players", uid), {
+        username,
+        active: uid !== "inactive",
+        createdAt: serverTimestamp(),
+      });
+  });
+});
+const student = (uid = "fox") =>
+  env
+    .authenticatedContext(uid, {
+      email: `${uid}@students.mcaiverson.invalid`,
+      firebase: { sign_in_provider: "password" },
+    })
+    .firestore();
+const teacher = () =>
+  env
+    .authenticatedContext("teacher", {
+      email: "andrewpcarlson85@gmail.com",
+      email_verified: true,
+      firebase: { sign_in_provider: "google.com" },
+    })
+    .firestore();
+const score = (uid = "fox", value = 100) => ({
+  uid,
+  username: uid === "fox" ? "littlefox" : "wiseowl",
+  game: "earth",
+  board: "2",
+  value,
+  updatedAt: serverTimestamp(),
+});
+test("teacher provisions membership; students cannot self-enroll or read the roster", async () => {
+  const db = teacher(),
+    batch = writeBatch(db);
+  batch.set(doc(db, "usernames", "newkid"), { uid: "new" });
+  batch.set(doc(db, "players", "new"), {
+    username: "newkid",
+    active: true,
+    createdAt: serverTimestamp(),
+  });
+  await assertSucceeds(batch.commit());
+  await assertSucceeds(getDocs(collection(db, "players")));
+  await assertFails(getDocs(collection(student(), "players")));
+  await assertFails(
+    setDoc(doc(student(), "players", "fox"), {
+      username: "admin",
+      active: true,
+    }),
+  );
+  await assertFails(
+    setDoc(doc(student("stranger"), "players", "stranger"), {
+      username: "stranger",
+      active: true,
+      createdAt: serverTimestamp(),
+    }),
+  );
+  await assertFails(getDoc(doc(student(), "players", "owl")));
+});
+test("only active owners can write state, with version checks; teacher can inspect", async () => {
+  const db = student(),
+    ref = doc(db, "players", "fox", "arcade", "state");
+  await assertSucceeds(
+    setDoc(ref, {
+      state: { "multiply-arcade-farm-v1": "{}" },
+      revision: 1,
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  await assertSucceeds(
+    setDoc(ref, { state: {}, revision: 2, updatedAt: serverTimestamp() }),
+  );
+  await assertFails(
+    setDoc(ref, { state: {}, revision: 2, updatedAt: serverTimestamp() }),
+  );
+  await assertFails(
+    setDoc(doc(student("owl"), "players", "fox", "arcade", "state"), {
+      state: {},
+      revision: 3,
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    getDoc(doc(student("owl"), "players", "fox", "arcade", "state")),
+  );
+  await assertSucceeds(
+    getDoc(doc(teacher(), "players", "fox", "arcade", "state")),
+  );
+  await assertFails(
+    setDoc(doc(student("inactive"), "players", "inactive", "arcade", "state"), {
+      state: {},
+      revision: 1,
+      updatedAt: serverTimestamp(),
+    }),
+  );
+});
+test("scoreboards are class-only and cannot impersonate another student or lower a best", async () => {
+  const db = student(),
+    ref = doc(db, "scores", "fox_earth_2");
+  await assertSucceeds(setDoc(ref, score()));
+  await assertSucceeds(setDoc(ref, score("fox", 200)));
+  await assertFails(setDoc(ref, score("fox", 100)));
+  await assertFails(setDoc(doc(db, "scores", "owl_earth_2"), score("owl")));
+  await assertFails(setDoc(ref, { ...score(), username: "Someone Else" }));
+  await assertFails(setDoc(ref, { ...score(), value: -1 }));
+  await assertSucceeds(
+    getDocs(
+      query(
+        collection(student("owl"), "scores"),
+        where("game", "==", "earth"),
+        where("board", "==", "2"),
+      ),
+    ),
+  );
+  await assertFails(
+    getDocs(collection(env.unauthenticatedContext().firestore(), "scores")),
+  );
+  await assertFails(getDocs(collection(student("stranger"), "scores")));
+  await assertFails(getDocs(collection(student("inactive"), "scores")));
+});
+test("timed trials improve downward; inactive users cannot save scores", async () => {
+  const db = student(),
+    ref = doc(db, "scores", "fox_trials_1");
+  const trial = { ...score(), game: "trials", board: "1", value: 50000 };
+  await assertSucceeds(setDoc(ref, trial));
+  await assertSucceeds(setDoc(ref, { ...trial, value: 40000 }));
+  await assertFails(setDoc(ref, { ...trial, value: 60000 }));
+  await assertFails(
+    setDoc(doc(student("inactive"), "scores", "inactive_earth_2"), {
+      ...score("inactive"),
+      username: "sleepyowl",
+    }),
+  );
+  await assertFails(
+    setDoc(doc(student(), "anything", "else"), { value: true }),
+  );
+});
+test("email alone does not grant teacher permissions", async () => {
+  for (const token of [
+    {
+      email: "andrewpcarlson85@gmail.com",
+      email_verified: false,
+      firebase: { sign_in_provider: "google.com" },
+    },
+    {
+      email: "andrewpcarlson85@gmail.com",
+      email_verified: true,
+      firebase: { sign_in_provider: "password" },
+    },
+    {
+      email: "other@gmail.com",
+      email_verified: true,
+      firebase: { sign_in_provider: "google.com" },
+    },
+  ]) {
+    await assertFails(
+      getDocs(
+        collection(
+          env.authenticatedContext("pretender", token).firestore(),
+          "players",
+        ),
+      ),
+    );
+  }
+});

@@ -61,6 +61,12 @@ const icons = {
 };
 const TeacherAccess = React.lazy(() => import("./TeacherAccess"));
 
+const Arcade = React.lazy(() => import("./Arcade"));
+const StudentRoster = React.lazy(() => import("./StudentRoster"));
+const TeacherScoreboard = React.lazy(() =>
+  import("./Arcade").then((module) => ({ default: module.Scoreboard })),
+);
+
 function App() {
   const [weekId, setWeekId] = useState(weeks[0].id),
     [grade, setGrade] = useState<Grade>("3"),
@@ -119,6 +125,7 @@ function App() {
             ["/learn", "Learn & Play"],
             ["/progress", "My Learning"],
             ["/families", "Families"],
+            ["/arcade", "Math Arcade"],
             ["/teacher", "Teacher"],
           ].map(([path, title]) => (
             <NavLink end={path === "/"} key={path} to={path}>
@@ -134,8 +141,15 @@ function App() {
         <div className="demo-note">
           <Sparkles size={14} />
           <span>
-            {week.sample ? "Sample weekly content · " : ""}Progress tracking
-            uses fictional demo students; weekly materials are shown below.
+            {location.pathname === "/arcade" ? (
+              "Student arcade profiles save to the classroom. Weekly activity checkoffs remain a demo."
+            ) : (
+              <>
+                {week.sample ? "Sample weekly content · " : ""}Weekly progress
+                tracking uses fictional demo students. Math Arcade has separate
+                student accounts.
+              </>
+            )}
           </span>
         </div>
         <Routes>
@@ -364,6 +378,21 @@ function App() {
                   </a>
                 </section>
               </>
+            }
+          />
+          <Route
+            path="/arcade"
+            element={
+              <React.Suspense
+                fallback={
+                  <section className="page-title">
+                    <h1>Multiply Arcade</h1>
+                    <p>Loading games…</p>
+                  </section>
+                }
+              >
+                <Arcade />
+              </React.Suspense>
             }
           />
           <Route
@@ -808,6 +837,17 @@ function Learn({
         text="Practice something new, open a book, or set off on a learning adventure."
       />
       <GroupPicker group={group} setGroup={setGroup} />
+      <Link className="arcade-invitation" to="/arcade">
+        <span>×</span>
+        <div>
+          <strong>Multiply Arcade</strong>
+          <p>
+            Earth Defense, Fact Racers, Multiplication Farm, and Number Pinball.
+            Sign in to save your own progress.
+          </p>
+        </div>
+        <ArrowRight />
+      </Link>
       <div className="weekly-grid">
         <Verse week={week} progress={progress} update={update} />
         <Spelling
@@ -994,6 +1034,12 @@ function Teacher({
         setGrade={setGrade}
         setWeek={setWeek}
       />
+      <React.Suspense fallback={<p>Loading student profiles…</p>}>
+        <StudentRoster />
+      </React.Suspense>
+      <React.Suspense fallback={<p>Loading class scoreboard…</p>}>
+        <TeacherScoreboard uid="" version={0} />
+      </React.Suspense>
       <div className="teacher-list">
         {students
           .filter((s) => s.grade === grade)
