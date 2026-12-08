@@ -59,6 +59,9 @@ const icons = {
   heart: Heart,
   star: Star,
 };
+const SpellingReview = React.lazy(() => import("./SpellingReview"));
+const Unhomework = React.lazy(() => import("./Unhomework"));
+const TeacherUnhomework = React.lazy(() => import("./TeacherUnhomework"));
 const TeacherAccess = React.lazy(() => import("./TeacherAccess"));
 
 const Arcade = React.lazy(() => import("./Arcade"));
@@ -143,12 +146,12 @@ function App() {
           <Sparkles size={14} />
           <span>
             {location.pathname === "/arcade" ? (
-              "Student arcade profiles save to the classroom. Weekly activity checkoffs remain a demo."
+              "Math games and un-homework choices save to your signed-in classroom profile."
             ) : (
               <>
-                {week.sample ? "Sample weekly content · " : ""}Weekly progress
-                tracking uses fictional demo students. Math Arcade has separate
-                student accounts.
+                {week.sample ? "Sample weekly content · " : ""}Un-homework and
+                Math Arcade save to student accounts. Verse and weekly spelling
+                checkoffs remain a demo.
               </>
             )}
           </span>
@@ -379,6 +382,21 @@ function App() {
                   </a>
                 </section>
               </>
+            }
+          />
+          <Route
+            path="/spelling"
+            element={
+              <React.Suspense
+                fallback={
+                  <section className="page-title">
+                    <h1>Spelling review</h1>
+                    <p>Opening past spelling lists…</p>
+                  </section>
+                }
+              >
+                <SpellingReview />
+              </React.Suspense>
             }
           />
           <Route
@@ -654,6 +672,12 @@ function Spelling({
           <button className="button secondary" onClick={reset}>
             Practice spelling <ArrowRight size={16} />
           </button>
+          <Link
+            className="text-link spelling-history-link"
+            to={`/spelling?group=${group}`}
+          >
+            Review past spelling lists <ArrowRight size={15} />
+          </Link>
         </>
       ) : finished ? (
         <div className="game-finish">
@@ -738,68 +762,18 @@ function Spelling({
     </article>
   );
 }
-function Activities({ week, progress, update }: PracticeProps) {
+function Activities({ week }: PracticeProps) {
   return (
-    <section className="activities">
-      <div className="section-heading">
-        <div>
-          <div className="eyebrow">
-            <Mountain size={15} /> LEARNING BEYOND THE CLASSROOM
-          </div>
+    <React.Suspense
+      fallback={
+        <section className="activities">
           <h2>A little un-homework adventure.</h2>
-          <p>
-            Five invitations to explore. Pick what sparks your curiosity—do as
-            many as you like.
-          </p>
-        </div>
-        <span className="choice-note">
-          Your choice.
-          <br />
-          <em>Your adventure.</em>
-          <span aria-hidden="true"> ↙</span>
-        </span>
-      </div>
-      {week.raffleNote && (
-        <p className="raffle-note">
-          {week.raffleNote} Marking an activity here does not enter the raffle.
-        </p>
-      )}
-      <div className="activity-grid">
-        {week.activities.map((a, i) => {
-          const Icon = icons[a.icon as keyof typeof icons];
-          const completed = progress.completed.includes(a.id);
-          return (
-            <article
-              key={a.id}
-              className={`activity activity-${i} ${completed ? "completed" : ""}`}
-            >
-              <span className="activity-icon">
-                <Icon size={25} />
-              </span>
-              <span className="eyebrow">{a.category}</span>
-              <h3>{a.title}</h3>
-              <p>{a.description}</p>
-              <button
-                aria-pressed={completed}
-                onClick={() =>
-                  update({
-                    ...progress,
-                    completed: completed
-                      ? progress.completed.filter((id) => id !== a.id)
-                      : [...progress.completed, a.id],
-                  })
-                }
-              >
-                <span className="check-box">
-                  {completed && <Check size={13} />}
-                </span>
-                {completed ? "Did it! Undo" : "I did this"}
-              </button>
-            </article>
-          );
-        })}
-      </div>
-    </section>
+          <p>Loading this week’s choices…</p>
+        </section>
+      }
+    >
+      <Unhomework week={week} />
+    </React.Suspense>
   );
 }
 function PageTitle({
@@ -837,6 +811,12 @@ function Learn({
         title="A little learning. A lot of possibility."
         text="Practice something new, open a book, or set off on a learning adventure."
       />
+      <Link
+        className="spelling-review-invitation button secondary"
+        to={`/spelling?group=${group}`}
+      >
+        Spelling review · past weeks and bonus words <ArrowRight size={16} />
+      </Link>
       <GroupPicker group={group} setGroup={setGroup} />
       <Link className="arcade-invitation" to="/arcade">
         <span>×</span>
@@ -1030,6 +1010,9 @@ function Teacher({
           materials are updated through Codex.
         </p>
       </div>
+      <React.Suspense fallback={<p>Loading un-homework overview…</p>}>
+        <TeacherUnhomework />
+      </React.Suspense>
       <React.Suspense fallback={<p>Loading student results…</p>}>
         <TeacherResults />
       </React.Suspense>

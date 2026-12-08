@@ -29,6 +29,25 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
       allow update: if teacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
         && request.resource.data.active is bool;
+      match /unhomework/{weekId} {
+        function validChoiceAt(choices, index) {
+          return choices.size() <= index || (choices[index] is string && choices[index].size() <= 100);
+        }
+        allow read: if teacher() || owner(uid);
+        allow create, update: if owner(uid)
+          && weekId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.keys().hasOnly(['weekId', 'completed', 'updatedAt'])
+          && request.resource.data.weekId == weekId
+          && request.resource.data.completed is list
+          && request.resource.data.completed.size() <= 5
+          && request.resource.data.completed.toSet().size() == request.resource.data.completed.size()
+          && validChoiceAt(request.resource.data.completed, 0)
+          && validChoiceAt(request.resource.data.completed, 1)
+          && validChoiceAt(request.resource.data.completed, 2)
+          && validChoiceAt(request.resource.data.completed, 3)
+          && validChoiceAt(request.resource.data.completed, 4)
+          && request.resource.data.updatedAt == request.time;
+      }
       match /arcade/{stateId} {
         allow read: if teacher() || owner(uid);
         allow create, update: if stateId == 'state' && owner(uid)

@@ -232,3 +232,66 @@ test("Mrs. Iverson can manage the class, but the typo and unverified accounts ca
       ),
     );
 });
+
+test("un-homework marks are private per student and week; teachers can read but not mark for children", async () => {
+  const db = student(),
+    ref = doc(db, "players", "fox", "unhomework", "2026-12-07");
+  const data = {
+    weekId: "2026-12-07",
+    completed: ["week15-factors", "week15-flower"],
+    updatedAt: serverTimestamp(),
+  };
+  await assertSucceeds(setDoc(ref, data));
+  await assertSucceeds(
+    getDoc(doc(teacher(), "players", "fox", "unhomework", "2026-12-07")),
+  );
+  await assertFails(
+    getDoc(doc(student("owl"), "players", "fox", "unhomework", "2026-12-07")),
+  );
+  await assertFails(
+    setDoc(
+      doc(student("owl"), "players", "fox", "unhomework", "2026-12-07"),
+      data,
+    ),
+  );
+  await assertFails(
+    setDoc(doc(teacher(), "players", "fox", "unhomework", "2026-12-07"), data),
+  );
+  await assertFails(
+    getDoc(
+      doc(
+        env.unauthenticatedContext().firestore(),
+        "players",
+        "fox",
+        "unhomework",
+        "2026-12-07",
+      ),
+    ),
+  );
+  await assertSucceeds(setDoc(ref, { ...data, completed: ["week15-flower"] }));
+  await assertSucceeds(
+    setDoc(doc(db, "players", "fox", "unhomework", "2026-12-14"), {
+      ...data,
+      weekId: "2026-12-14",
+      completed: [],
+    }),
+  );
+  await assertFails(setDoc(ref, { ...data, completed: ["x", "x"] }));
+  await assertFails(
+    setDoc(ref, { ...data, completed: ["1", "2", "3", "4", "5", "6"] }),
+  );
+  await assertFails(setDoc(ref, { ...data, completed: [{}] }));
+  await assertFails(setDoc(ref, { ...data, weekId: "2026-12-14" }));
+  await assertFails(
+    setDoc(
+      doc(
+        student("inactive"),
+        "players",
+        "inactive",
+        "unhomework",
+        "2026-12-07",
+      ),
+      data,
+    ),
+  );
+});

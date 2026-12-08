@@ -1,9 +1,12 @@
+import { mockUnhomework } from "./mockUnhomework";
 import { mockArcadeService } from "./mockArcadeService";
 import { mockTeacherAuth } from "./mockTeacherAuth";
 import { test, expect } from "@playwright/test";
 test("weekly practice, undo, persistence, history, profiles and reset", async ({
   page,
 }) => {
+  await mockArcadeService(page);
+  await mockUnhomework(page, "fox");
   await page.goto("/");
   await page
     .getByRole("button", { name: "I did this", exact: true })
@@ -54,7 +57,7 @@ test("weekly practice, undo, persistence, history, profiles and reset", async ({
   await page.getByRole("link", { name: "My Learning", exact: true }).click();
   await expect(page.getByText("8/8 correct", { exact: false })).toBeVisible();
   await expect(
-    page.getByText("Find the missing factors", { exact: true }),
+    page.getByText("Your next adventure is waiting.", { exact: false }),
   ).toBeVisible();
   await page.getByLabel("Demo student").selectOption("river");
   await expect(
@@ -67,16 +70,12 @@ test("weekly practice, undo, persistence, history, profiles and reset", async ({
   ).toBeVisible();
   await page.getByRole("link", { name: "This Week", exact: true }).click();
   await expect(page.getByRole("button", { name: "Did it! Undo" })).toHaveCount(
-    0,
+    1,
   );
   await page.getByRole("button", { name: "Red Group", exact: true }).click();
   await expect(
     page.locator(".word-list > span").filter({ hasText: "Describe" }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "I did this", exact: true })
-    .first()
-    .click();
   await page.getByRole("button", { name: "Did it! Undo" }).click();
   await expect(page.getByRole("button", { name: "Did it! Undo" })).toHaveCount(
     0,

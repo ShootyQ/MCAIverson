@@ -1,3 +1,4 @@
+import { spellingLists } from "./spellingLists";
 export type Grade = "3" | "4";
 export type SpellingGroup = "blue" | "red";
 export interface Activity {
@@ -35,28 +36,7 @@ export const weeks: Week[] = [
       "It was by faith that the people crossed the Red Sea as if it were dry land. The Egyptians also tried to do it, but they were drowned.",
     reference: "Hebrews 11:29",
     translation: "",
-    spelling: {
-      blue: [
-        "Trust",
-        "School",
-        "Farther",
-        "Keep",
-        "Tree",
-        "Never",
-        "Start",
-        "City",
-      ],
-      red: [
-        "Describe",
-        "Transcript",
-        "Spectator",
-        "Respect",
-        "Literacy",
-        "Literally",
-        "Visual",
-        "Invisible",
-      ],
-    },
+    spelling: spellingLists.find((list) => list.id === "2026-12-07")!.groups,
     activities: [
       {
         id: "week15-factors",
@@ -129,28 +109,7 @@ export const weeks: Week[] = [
       "This is the day which the LORD hath made; we will rejoice and be glad in it.",
     reference: "Psalm 118:24",
     translation: "KJV",
-    spelling: {
-      blue: [
-        "wonder",
-        "winter",
-        "little",
-        "notice",
-        "bright",
-        "question",
-        "nature",
-        "learn",
-      ],
-      red: [
-        "discover",
-        "curiosity",
-        "observe",
-        "question",
-        "beautiful",
-        "season",
-        "exploration",
-        "creation",
-      ],
-    },
+    spelling: spellingLists.find((list) => list.id === "2026-11-30")!.groups,
     activities: [
       {
         id: "observe",

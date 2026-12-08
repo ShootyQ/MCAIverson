@@ -31,7 +31,7 @@ Firestore rules reject public access, self-enrollment, cross-student reads/write
 
 ## Boundaries
 
-The existing weekly checkoffs and fictional profiles stay a demo. They are not silently uploaded to student accounts. Arcade state and personal bests are the new live features. Anonymous local progress from Multi is not imported or attributed to any child. Real student names, passwords, and emails are never placed in scoreboard documents. There are no Cloud Functions, Storage uploads, Analytics events, or Blaze-only dependencies.
+Verse and weekly spelling checkoffs and fictional weekly profiles stay a demo. They are not silently uploaded to student accounts. Arcade state, personal bests, and the separate un-homework records are live features once their rules are published. Anonymous local progress from Multi is not imported or attributed to any child. Real student names, passwords, and emails are never placed in scoreboard documents. There are no Cloud Functions, Storage uploads, Analytics events, or Blaze-only dependencies.
 
 ## Checks
 
