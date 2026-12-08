@@ -29,7 +29,7 @@ Routes: `/` (weekly hub), `/learn`, `/progress`, `/families`, `/teacher`. Produc
 
 All student profiles are fictional. Progress is stored only in browser localStorage, independently per student and week. Profile selection is not authentication. `/teacher` is a public demo, not a private area. Reset clears all demo profiles and weeks on this browser. External resource visits never count as completed practice.
 
-`src/progress.ts` defines the progress service boundary. A later Firebase adapter can replace demo storage after selecting a project and adding authentication, student/teacher authorization, and server-enforced access rules. Do not put real student data into the demo. Firebase and production deployment are intentionally not configured yet.
+`src/progress.ts` defines the progress service boundary. A later Firebase adapter can replace demo storage after selecting a project and adding authentication, student/teacher authorization, and server-enforced access rules. Do not put real student data into the demo. The Firebase SDK is configured for `mcaiverson` in `src/firebase.ts`. GitHub Pages deployment is configured; live student sign-in and database access are not enabled in the UI yet.
 
 The existing school resource URLs were preserved from Mrs. Iverson’s Google Site. School calendar and handbook PDFs may require yearly updates. Google Fonts supplies DM Sans and Lora; local sans-serif and serif fallbacks remain available.
 
@@ -37,4 +37,17 @@ The existing school resource URLs were preserved from Mrs. Iverson’s Google Si
 
 Pushing `main` runs `.github/workflows/deploy.yml`: install, unit tests, production build, artifact upload, and GitHub Pages deployment. Pages must use **GitHub Actions** as its source. The build sets Vite's base to `/MCAIverson/`; router and illustration paths follow that base. `public/404.html` redirects direct page requests to the app entry, where the original route is restored. If renaming this repository, update the base in that fallback page too.
 
-The published site contains only demo profiles and sample content. No Firebase credentials or real student records are included.
+The published site contains only demo profiles and sample content. Only public Firebase web configuration is included; no server credentials or real student records are included.
+
+## Firebase project setup
+
+The web app initializes the `mcaiverson` Firebase app. Authentication and Firestore SDK helpers are loaded only when requested; the demo continues to use local browser storage and never uploads fictional progress. Analytics is not initialized.
+
+Before implementing live student access:
+
+1. In the Firebase console, open **Authentication → Get started** and enable the chosen sign-in provider. Google sign-in is a straightforward option for school-managed Google accounts, if students have them.
+2. Add `shootyq.github.io` to **Authentication → Settings → Authorized domains**. Authorize development/preview domains separately as needed.
+3. Create a Cloud Firestore database in production mode. Keep it closed until authenticated student membership and teacher access rules are implemented and tested. A web configuration alone does not establish authorization.
+4. Implement the authenticated progress adapter and teacher membership controls before switching the UI away from demo profiles.
+
+These services can start on Spark. The declared Storage bucket does not initialize Storage or enable uploads. No Cloud Functions or other Blaze-only services are added.
