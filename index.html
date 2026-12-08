@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#254f41" />
+    <meta
+      name="description"
+      content="Mrs. Iverson’s classroom clubhouse. Weekly learning, little adventures, and room to grow."
+    />
+    <title>Mrs. Iverson’s Classroom · The Clubhouse</title>
+  </head>
+  <body>
+    <script>
+      const restoredRoute = new URLSearchParams(location.search).get("__route");
+      if (restoredRoute !== null) {
+        history.replaceState(null, "", "%BASE_URL%" + restoredRoute);
+      }
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
