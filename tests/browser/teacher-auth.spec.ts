@@ -60,3 +60,16 @@ test("cancelled popup shows a retryable message", async ({ page }) => {
     page.getByRole("button", { name: "Sign in with Google" }),
   ).toBeEnabled();
 });
+
+test("Mrs. Iverson can sign in to the teacher area", async ({ page }) => {
+  await mockTeacherAuth(page, "jiverson@minnetonkachristian.com");
+  await mockArcadeService(page);
+  await page.goto("/teacher");
+  await page.getByRole("button", { name: "Sign in with Google" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Student results", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("jiverson@minnetonkachristian.com", { exact: true }),
+  ).toBeVisible();
+});

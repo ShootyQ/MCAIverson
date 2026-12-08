@@ -4,7 +4,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function teacher() {
       return signedIn() && request.auth.token.email_verified == true
-        && request.auth.token.email == 'andrewpcarlson85@gmail.com'
+        && request.auth.token.email in ['andrewpcarlson85@gmail.com', 'jiverson@minnetonkachristian.com']
         && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
     function member() {

@@ -10,7 +10,7 @@ Classroom changes: defer game startup until a signed-in student's saved state is
 
 The existing production database denies all access. Website deployment cannot change that without Firebase administrator credentials, which are not available in this workspace.
 
-1. Sign in to **Teacher** with `andrewpcarlson85@gmail.com`.
+1. Sign in to **Teacher** with `andrewpcarlson85@gmail.com` or `jiverson@minnetonkachristian.com`.
 2. Expand **Database setup: publish classroom access rules** and click **Copy rules**.
 3. Open [Firebase → Firestore → Rules](https://console.firebase.google.com/project/mcaiverson/firestore/rules), replace the editor contents with the copied rules, and click **Publish**. They are also saved in the repository's `firestore.rules`.
 4. Return to Teacher, click **Refresh profiles**, then create a username and password for each student. Use pseudonymous usernames rather than full names.

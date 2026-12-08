@@ -201,3 +201,34 @@ test("email alone does not grant teacher permissions", async () => {
     );
   }
 });
+
+test("Mrs. Iverson can manage the class, but the typo and unverified accounts cannot", async () => {
+  const token = {
+    email: "jiverson@minnetonkachristian.com",
+    email_verified: true,
+    firebase: { sign_in_provider: "google.com" },
+  };
+  const db = env.authenticatedContext("iverson", token).firestore();
+  await assertSucceeds(getDocs(collection(db, "players")));
+  const batch = writeBatch(db);
+  batch.set(doc(db, "usernames", "iversonstudent"), { uid: "newchild" });
+  batch.set(doc(db, "players", "newchild"), {
+    username: "iversonstudent",
+    active: true,
+    createdAt: serverTimestamp(),
+  });
+  await assertSucceeds(batch.commit());
+  for (const other of [
+    { ...token, email: "jiverson@minetonkachristian.com" },
+    { ...token, email_verified: false },
+    { ...token, firebase: { sign_in_provider: "password" } },
+  ])
+    await assertFails(
+      getDocs(
+        collection(
+          env.authenticatedContext("not-teacher", other).firestore(),
+          "players",
+        ),
+      ),
+    );
+});

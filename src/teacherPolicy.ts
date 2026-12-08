@@ -4,7 +4,10 @@ export interface TeacherIdentity {
   providers: string[];
 }
 
-const teacherEmails = new Set(["andrewpcarlson85@gmail.com"]);
+const teacherEmails = new Set([
+  "andrewpcarlson85@gmail.com",
+  "jiverson@minnetonkachristian.com",
+]);
 
 export function isApprovedTeacher(user: TeacherIdentity | null): boolean {
   return (

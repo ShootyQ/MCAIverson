@@ -54,7 +54,7 @@ These services can start on Spark. The declared Storage bucket does not initiali
 
 ## Teacher Google sign-in
 
-Open **Teacher** in the main navigation or **Teacher sign-in** in the footer. `andrewpcarlson85@gmail.com` is the initial approved account in `src/teacherPolicy.ts`. Access requires a verified Google identity. No password is stored by the application. Firebase creates the Auth user on the first successful Google sign-in; the allowlist does not pre-create a user.
+Open **Teacher** in the main navigation or **Teacher sign-in** in the footer. `jiverson@minnetonkachristian.com` and `andrewpcarlson85@gmail.com` are approved accounts in `src/teacherPolicy.ts` and `firestore.rules`. Publish the updated rules to grant both accounts database permissions. Access requires a verified Google identity. No password is stored by the application. Firebase creates the Auth user on the first successful Google sign-in; the allowlist does not pre-create a user.
 
 The teacher view stays hidden until the Firebase auth observer resolves. Unapproved accounts see an access message and a sign-out button. Sessions use browser-session persistence so a shared computer does not retain the login after its browser session ends. Google sign-in uses a popup and account picker, including on mobile; allow popups for this site if blocked.
 

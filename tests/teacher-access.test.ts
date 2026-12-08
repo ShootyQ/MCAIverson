@@ -24,3 +24,21 @@ test("only the approved, verified Google identity receives teacher UI access", (
     false,
   );
 });
+
+test("Mrs. Iverson has verified Google access while the mistyped domain is denied", () => {
+  const teacher = {
+    email: "jiverson@minnetonkachristian.com",
+    emailVerified: true,
+    providers: ["google.com"],
+  };
+  assert.equal(isApprovedTeacher(teacher), true);
+  assert.equal(
+    isApprovedTeacher({ ...teacher, email: "jiverson@minetonkachristian.com" }),
+    false,
+  );
+  assert.equal(isApprovedTeacher({ ...teacher, emailVerified: false }), false);
+  assert.equal(
+    isApprovedTeacher({ ...teacher, providers: ["password"] }),
+    false,
+  );
+});
