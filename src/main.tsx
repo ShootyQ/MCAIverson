@@ -59,18 +59,13 @@ const icons = {
   heart: Heart,
   star: Star,
 };
+const TeacherWorkspace = React.lazy(() => import("./TeacherWorkspace"));
 const SpellingGames = React.lazy(() => import("./SpellingGames"));
 const SpellingReview = React.lazy(() => import("./SpellingReview"));
 const Unhomework = React.lazy(() => import("./Unhomework"));
-const TeacherUnhomework = React.lazy(() => import("./TeacherUnhomework"));
 const TeacherAccess = React.lazy(() => import("./TeacherAccess"));
 
 const Arcade = React.lazy(() => import("./Arcade"));
-const StudentRoster = React.lazy(() => import("./StudentRoster"));
-const TeacherResults = React.lazy(() => import("./TeacherResults"));
-const TeacherScoreboard = React.lazy(() =>
-  import("./Arcade").then((module) => ({ default: module.Scoreboard })),
-);
 
 function App() {
   const [weekId, setWeekId] = useState(weeks[0].id),
@@ -143,20 +138,22 @@ function App() {
         </span>
       </header>
       <main id="main">
-        <div className="demo-note">
-          <Sparkles size={14} />
-          <span>
-            {["/arcade", "/word-play"].includes(location.pathname) ? (
-              "Math games, word games, and un-homework choices save to your signed-in classroom profile."
-            ) : (
-              <>
-                {week.sample ? "Sample weekly content · " : ""}Un-homework, word
-                games, and Math Arcade save to student accounts. Verse and
-                weekly spelling checkoffs remain a demo.
-              </>
-            )}
-          </span>
-        </div>
+        {!location.pathname.startsWith("/teacher") && (
+          <div className="demo-note">
+            <Sparkles size={14} />
+            <span>
+              {["/arcade", "/word-play"].includes(location.pathname) ? (
+                "Math games, word games, and un-homework choices save to your signed-in classroom profile."
+              ) : (
+                <>
+                  {week.sample ? "Sample weekly content · " : ""}Un-homework,
+                  word games, and Math Arcade save to student accounts. Verse
+                  and weekly spelling checkoffs remain a demo.
+                </>
+              )}
+            </span>
+          </div>
+        )}
         <Routes>
           <Route
             path="/"
@@ -437,13 +434,7 @@ function App() {
                 }
               >
                 <TeacherAccess>
-                  <Teacher
-                    week={week}
-                    grade={grade}
-                    setGrade={setGrade}
-                    setWeek={setWeekId}
-                    revision={revision}
-                  />
+                  <TeacherWorkspace />
                 </TeacherAccess>
               </React.Suspense>
             }
@@ -1001,96 +992,6 @@ function ProgressView({ progress, week }: { progress: Progress; week: Week }) {
           </p>
         </section>
       </div>
-    </>
-  );
-}
-function Teacher({
-  week,
-  grade,
-  setGrade,
-  setWeek,
-}: {
-  week: Week;
-  grade: Grade;
-  setGrade: (g: Grade) => void;
-  setWeek: (s: string) => void;
-  revision: number;
-}) {
-  const [selected, setSelected] = useState("robin");
-  return (
-    <>
-      <PageTitle
-        tag="A VIEW FROM THE CLUBHOUSE"
-        title="Every explorer, growing."
-        text="Manage student arcade profiles, class scores, and this week’s learning."
-      />
-      <div className="demo-panel">
-        <strong>Student arcade accounts and weekly learning</strong>
-        <p>
-          Manage real arcade profiles and class scores below after completing
-          database setup. The separate weekly progress example with Robin,
-          River, and Sage remains fictional and local to this browser. Weekly
-          materials are updated through Codex.
-        </p>
-      </div>
-      <React.Suspense fallback={<p>Loading un-homework overview…</p>}>
-        <TeacherUnhomework />
-      </React.Suspense>
-      <React.Suspense fallback={<p>Loading student results…</p>}>
-        <TeacherResults />
-      </React.Suspense>
-      <React.Suspense fallback={<p>Loading student profiles…</p>}>
-        <StudentRoster />
-      </React.Suspense>
-      <React.Suspense fallback={<p>Loading class scoreboard…</p>}>
-        <TeacherScoreboard uid="" version={0} />
-      </React.Suspense>
-      <details className="weekly-demo">
-        <summary>Weekly progress demo · fictional students</summary>
-        <WeekToolbar
-          week={week}
-          grade={grade}
-          setGrade={setGrade}
-          setWeek={setWeek}
-        />
-        <div className="teacher-list">
-          {students
-            .filter((s) => s.grade === grade)
-            .map((s) => {
-              const p = store.read(s.id, week.progressKey ?? week.id);
-              return (
-                <button
-                  className={
-                    selected === s.id ? "student-row active" : "student-row"
-                  }
-                  key={s.id}
-                  onClick={() => setSelected(s.id)}
-                >
-                  <strong>
-                    {s.name}
-                    <small>Grade {s.grade} · Fictional student</small>
-                  </strong>
-                  <span>{p.versePractices} verse practices</span>
-                  <span>{p.spelling.length} spelling sessions</span>
-                  <span>{p.completed.length} optional activities</span>
-                  <ArrowRight size={17} />
-                </button>
-              );
-            })}
-        </div>
-        {students.find((s) => s.id === selected)?.grade === grade && (
-          <>
-            <h2 className="detail-title">
-              {students.find((s) => s.id === selected)?.name}’s trail · sample
-              profile
-            </h2>
-            <ProgressView
-              week={week}
-              progress={store.read(selected, week.progressKey ?? week.id)}
-            />
-          </>
-        )}
-      </details>
     </>
   );
 }

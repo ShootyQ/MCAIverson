@@ -253,12 +253,14 @@ const numberPinball = (() => {
     const answer = digits + digit;
     const matched = questions.findIndex(fact => factProduct(fact) === answer);
     if (matched >= 0) {
+      window.classroomAttempt?.("pinball");
       if (state === 'save') savedFlipper = { index: matched, end: clock + .55 };
       launch();
     } else if (questions.some(fact => factProduct(fact).startsWith(answer))) {
       setDigits(answer);
     } else {
       setDigits();
+      window.classroomAttempt?.("pinball");
       get('pinball-status').textContent = state === 'save' ? 'Try either fact before time runs out.' : 'Try that fact again.';
     }
   }

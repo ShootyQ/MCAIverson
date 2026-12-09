@@ -342,3 +342,97 @@ test("spelling attempts belong to their student and are immutable bounded practi
     ),
   );
 });
+
+test("teacher assignments enforce immutable settings and private idempotent participation credit", async () => {
+  const a = {
+    title: "Farm practice",
+    instructions: "Try some facts",
+    dueDate: "",
+    game: "farm",
+    tables: [2],
+    words: [],
+    listId: "",
+    group: "blue",
+    bonus: false,
+    target: 2,
+    archived: false,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  const path = ["players", "fox", "assignments", "task"] as const;
+  await assertSucceeds(setDoc(doc(teacher(), ...path), a));
+  await assertSucceeds(getDoc(doc(student(), ...path)));
+  await assertFails(getDoc(doc(student("owl"), ...path)));
+  await assertFails(setDoc(doc(student(), ...path), a));
+  await assertFails(setDoc(doc(teacher(), ...path), { ...a, target: 100 }));
+  for (const patch of [
+    { target: 0 },
+    { tables: [13] },
+    { words: ["x"] },
+    { game: "invalid" },
+    { target: 2.5 },
+  ])
+    await assertFails(
+      setDoc(doc(teacher(), "players", "fox", "assignments", "invalid"), {
+        ...a,
+        ...patch,
+      }),
+    );
+  const db = student();
+  const progress = doc(db, "players", "fox", "assignmentProgress", "task");
+  await assertFails(
+    setDoc(progress, {
+      count: 1,
+      lastEventId: "one",
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  const event = doc(
+    db,
+    "players",
+    "fox",
+    "assignments",
+    "task",
+    "events",
+    "one",
+  );
+  await assertFails(setDoc(event, { updatedAt: serverTimestamp() }));
+  const batch = writeBatch(db);
+  batch.set(event, { updatedAt: serverTimestamp() });
+  batch.set(progress, {
+    count: 1,
+    lastEventId: "one",
+    updatedAt: serverTimestamp(),
+  });
+  await assertSucceeds(batch.commit());
+  await assertFails(
+    setDoc(progress, {
+      count: 2,
+      lastEventId: "one",
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  await assertSucceeds(
+    getDoc(doc(teacher(), "players", "fox", "assignmentProgress", "task")),
+  );
+  await assertFails(
+    getDoc(doc(student("owl"), "players", "fox", "assignmentProgress", "task")),
+  );
+  await assertSucceeds(
+    setDoc(
+      doc(teacher(), ...path),
+      { archived: true, updatedAt: serverTimestamp() },
+      { merge: true },
+    ),
+  );
+  const after = writeBatch(db);
+  after.set(doc(db, "players", "fox", "assignments", "task", "events", "two"), {
+    updatedAt: serverTimestamp(),
+  });
+  after.set(progress, {
+    count: 2,
+    lastEventId: "two",
+    updatedAt: serverTimestamp(),
+  });
+  await assertFails(after.commit());
+});

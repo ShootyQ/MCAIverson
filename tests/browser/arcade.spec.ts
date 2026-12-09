@@ -166,6 +166,10 @@ test("teacher can provision and deactivate usernames without a public signup for
   await mockArcadeService(page);
   await page.goto("/teacher");
   await page.getByRole("button", { name: "Sign in with Google" }).click();
+  await page
+    .getByRole("navigation", { name: "Teacher workspace" })
+    .getByRole("link", { name: "Class management", exact: true })
+    .click();
   await page.getByLabel("New student username").fill("newexplorer");
   await page.getByLabel("Student password").fill("strongpassword123");
   await page.getByRole("button", { name: "Create student profile" }).click();

@@ -268,7 +268,8 @@ const multiplicationFarm = (() => {
   }
 
   function nextQuestion() {
-    const available = allFacts.filter((fact) => !table || fact.a === table);
+    const assignedTables = window.classroomAssignment?.tables;
+    const available = allFacts.filter((fact) => assignedTables ? assignedTables.includes(fact.a) : (!table || fact.a === table));
     const needsPractice = available.filter((fact) => fastCount(fact) < goal);
     const spaced = (fact) => (lastSeen.get(fact.key) ?? -3) <= turns - 3;
     const pool = needsPractice.some(spaced) ? needsPractice : available;
@@ -347,9 +348,9 @@ const multiplicationFarm = (() => {
 
   function startTable() {
     practiceBag = [];
-    table = numbers.find((number) => masteredCount(number) < numbers.length) ?? 0;
+    table = window.classroomAssignment ? 0 : (numbers.find((number) => masteredCount(number) < numbers.length) ?? 0);
     updateProgress();
-    if (!table) {
+    if (!table && !window.classroomAssignment) {
       showMilestone(0);
       return;
     }
@@ -394,6 +395,7 @@ const multiplicationFarm = (() => {
       answerRaid();
       return;
     }
+    window.classroomAttempt?.("farm");
     tick(false);
     const responseTime = elapsed + (startedAt === undefined ? 0 : performance.now() - startedAt);
     const { a, b, key } = question;

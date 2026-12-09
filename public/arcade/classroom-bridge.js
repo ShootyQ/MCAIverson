@@ -6,6 +6,9 @@
   let initialized = false;
   let loaded = false;
   let state = {};
+  let assignment = null;
+  window.classroomAttempt = (game) =>
+    send("attempt", { game, eventId: crypto.randomUUID() });
   const send = (type, payload = {}) =>
     parent.postMessage(
       { source: "classroom-arcade", type, ...payload },
@@ -15,9 +18,12 @@
     send("result", { game, value, board });
   const memoryStorage = {
     getItem(key) {
+      if (assignment && key === "multiply-arcade-tables")
+        return JSON.stringify(assignment.tables);
       return state[key] ?? null;
     },
     setItem(key, value) {
+      if (assignment && key === "multiply-arcade-tables") return;
       if (!key.startsWith("multiply-arcade-")) return;
       state[key] = String(value);
       send("state", { state });
@@ -101,6 +107,8 @@
       return;
     initialized = true;
     state = data.state || {};
+    assignment = data.assignment || null;
+    window.classroomAssignment = assignment;
     document.documentElement.classList.add("classroom-game");
     Object.defineProperty(window, "localStorage", { value: memoryStorage });
     location.hash = data.game;
@@ -121,6 +129,14 @@
           document.head.append(script);
         });
       }
+      if (assignment)
+        for (const id of [
+          "tables-button",
+          "race-tables",
+          "pinball-tables",
+          "farm-progress-button",
+        ])
+          document.getElementById(id).hidden = true;
       loaded = true;
       send("loaded");
     } catch {

@@ -46,25 +46,18 @@ test("student marks persist separately and teacher sees each student’s saved c
     .click();
   await page.goto("/teacher");
   await page.getByRole("button", { name: "Sign in with Google" }).click();
-  await page
-    .getByText("Un-homework completion by student", { exact: true })
-    .click();
+  const fox = page
+    .locator(".class-student-card")
+    .filter({ hasText: "littlefox" });
+  const owl = page
+    .locator(".class-student-card")
+    .filter({ hasText: "wiseowl" });
+  await expect(fox).toContainText("2 optional choices recorded");
+  await expect(owl).toContainText("1 optional choices recorded");
+  await page.goto("/teacher/students/fox/unhomework");
   await expect(
-    page.getByRole("article", { name: "littlefox un-homework" }),
-  ).toContainText("2 choices recorded");
-  await expect(
-    page.getByRole("article", { name: "wiseowl un-homework" }),
-  ).toContainText("1 choice recorded");
-  await expect(
-    page
-      .getByRole("article", { name: "littlefox un-homework" })
-      .locator(".choice-done"),
+    page.locator(".student-choice-list li").filter({ hasText: "Done" }),
   ).toHaveCount(2);
-  await expect(
-    page
-      .getByRole("article", { name: "wiseowl un-homework" })
-      .locator(".choice-done"),
-  ).toHaveCount(1);
 });
 test("anonymous marks are disabled and failed saves never become completed", async ({
   page,

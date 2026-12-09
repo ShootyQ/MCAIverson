@@ -8,8 +8,10 @@ import {
 } from "./arcadeService";
 import type { Player } from "./arcadeModel";
 import rules from "../firestore.rules?raw";
-export default function StudentRoster() {
-  const [players, setPlayers] = useState<Player[]>([]),
+export default function StudentRoster({
+  initialPlayers,
+}: { initialPlayers?: Player[] } = {}) {
+  const [players, setPlayers] = useState<Player[]>(initialPlayers ?? []),
     [username, setUsername] = useState(""),
     [password, setPassword] = useState(""),
     [busy, setBusy] = useState(false),
@@ -20,7 +22,7 @@ export default function StudentRoster() {
       .then(setPlayers)
       .catch((e) => setError(arcadeError(e)));
   useEffect(() => {
-    void load();
+    if (!initialPlayers) void load();
   }, []);
   return (
     <section id="student-accounts" className="student-roster white-panel">

@@ -1,7 +1,7 @@
-import TeacherWordResults from "./TeacherWordResults";
+import { studentMath, clearTeacherCache } from "./teacherData";
 import { useEffect, useState } from "react";
-import { Link, useMatch } from "react-router-dom";
-import { listPlayers, loadStudentResults, arcadeError } from "./arcadeService";
+import { useSearchParams } from "react-router-dom";
+import { arcadeError } from "./arcadeService";
 import { games, type Player, type GameId } from "./arcadeModel";
 import {
   summarizeMath,
@@ -18,152 +18,35 @@ function dateLabel(value: string | null) {
       })
     : "No saved date yet";
 }
-export default function TeacherResults() {
-  const match = useMatch("/teacher/students/:uid");
-  const [players, setPlayers] = useState<Player[]>([]),
-    [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [filter, setFilter] = useState(""),
-    [refresh, setRefresh] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError("");
-    listPlayers()
-      .then((rows) => {
-        if (!cancelled) setPlayers(rows);
-      })
-      .catch((e) => {
-        if (!cancelled) setError(arcadeError(e));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [refresh]);
-  useEffect(() => {
-    const update = () => setRefresh((v) => v + 1);
-    window.addEventListener("classroom-roster-updated", update);
-    return () => window.removeEventListener("classroom-roster-updated", update);
-  }, []);
-  const selected = match?.params.uid
-    ? players.find((p) => p.uid === match.params.uid)
-    : players[0];
-  return (
-    <section
-      className="teacher-results"
-      aria-labelledby="student-results-title"
-    >
-      <div className="section-heading">
-        <div>
-          <div className="eyebrow">ONE STUDENT, THEIR OWN LEARNING PATH</div>
-          <h2 id="student-results-title">Student results</h2>
-          <p>See saved math practice, spelling games, and personal bests.</p>
-        </div>
-        <button
-          className="button secondary"
-          onClick={() => setRefresh((v) => v + 1)}
-        >
-          Refresh student results
-        </button>
-      </div>
-      {loading ? (
-        <p role="status">Loading your students…</p>
-      ) : error ? (
-        <div className="auth-error" role="alert">
-          {error}
-        </div>
-      ) : players.length === 0 ? (
-        <div className="white-panel">
-          <h3>Your class starts here.</h3>
-          <p>
-            No student profiles yet. Create a username in Student arcade
-            profiles below; their math results will appear here after they play
-            and save.
-          </p>
-          <a className="text-link" href="#student-accounts">
-            Create student profiles
-          </a>
-        </div>
-      ) : (
-        <>
-          <p className="fine-print">
-            {players.filter((p) => p.active).length} active ·{" "}
-            {players.filter((p) => !p.active).length} inactive profiles
-          </p>
-          <div className="student-results-layout">
-            <aside className="student-results-list" aria-label="Students">
-              <label>
-                Find a student
-                <input
-                  type="search"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                  placeholder="Search usernames"
-                />
-              </label>
-              <nav aria-label="Student results navigation">
-                {players
-                  .filter((p) =>
-                    p.username.includes(filter.trim().toLowerCase()),
-                  )
-                  .map((p) => (
-                    <Link
-                      key={p.uid}
-                      className={selected?.uid === p.uid ? "chosen" : ""}
-                      aria-current={
-                        selected?.uid === p.uid ? "page" : undefined
-                      }
-                      to={`/teacher/students/${encodeURIComponent(p.uid)}`}
-                    >
-                      <strong>{p.username}</strong>
-                      <span>{p.active ? "Active" : "Inactive"}</span>
-                    </Link>
-                  ))}
-              </nav>
-              {!players.some((p) =>
-                p.username.includes(filter.trim().toLowerCase()),
-              ) && <p>No matching students.</p>}
-            </aside>
-            {selected ? (
-              <div className="student-learning-reports">
-                <StudentReport
-                  key={`${selected.uid}:${refresh}`}
-                  player={selected}
-                />
-                <TeacherWordResults
-                  key={`words:${selected.uid}:${refresh}`}
-                  uid={selected.uid}
-                />
-              </div>
-            ) : (
-              <div className="white-panel">
-                <h3>Student profile not found</h3>
-                <p>Select a student from your roster to see their results.</p>
-                <Link to="/teacher">Back to your class</Link>
-              </div>
-            )}
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-function StudentReport({ player }: { player: Player }) {
+export function StudentReport({ player }: { player: Player }) {
+  const [params, setParams] = useSearchParams();
+  const initialTable = Number(params.get("table"));
   const [data, setData] = useState<StudentGameResults | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [refresh, setRefresh] = useState(0),
-    [table, setTable] = useState(1),
-    [game, setGame] = useState("all");
+    [table, setTableState] = useState(
+      initialTable >= 1 && initialTable <= 12 ? initialTable : 1,
+    ),
+    [game, setGameState] = useState(params.get("game") || "all");
+  function setTable(value: number) {
+    setTableState(value);
+    const next = new URLSearchParams(params);
+    next.set("table", String(value));
+    setParams(next, { replace: true });
+  }
+  function setGame(value: string) {
+    setGameState(value);
+    const next = new URLSearchParams(params);
+    next.set("game", value);
+    setParams(next, { replace: true });
+  }
   useEffect(() => {
     let cancelled = false;
     setData(null);
     setError("");
     setLoading(true);
-    loadStudentResults(player.uid)
+    studentMath(player.uid)
       .then((result) => {
         if (!cancelled) setData(result);
       })
@@ -194,7 +77,10 @@ function StudentReport({ player }: { player: Player }) {
         </div>
         <button
           className="button secondary"
-          onClick={() => setRefresh((v) => v + 1)}
+          onClick={() => {
+            clearTeacherCache();
+            setRefresh((v) => v + 1);
+          }}
         >
           Refresh this student
         </button>

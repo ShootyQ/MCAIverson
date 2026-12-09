@@ -45,6 +45,7 @@ async function setup(page: Page) {
     );
   });
   await page.getByRole("button", { name: "Sign in with Google" }).click();
+  await page.goto("/teacher/students/fox/math");
   await expect(
     page.getByRole("heading", { name: "littlefox’s learning" }),
   ).toBeVisible();
@@ -67,11 +68,8 @@ test("teacher sees a student’s actual saved math details, bests, direct links,
   await expect(results.locator(".student-best-list")).not.toContainText(
     "Earth Defense",
   );
-  await page
-    .getByRole("navigation", { name: "Student results navigation" })
-    .getByRole("link", { name: /wiseowl/ })
-    .click();
-  await expect(page).toHaveURL(/teacher\/students\/owl$/);
+  await page.getByLabel("Selected student").selectOption("owl");
+  await expect(page).toHaveURL(/teacher\/students\/owl\/math/);
   await expect(
     page.getByRole("article", { name: "wiseowl results" }),
   ).toContainText("No saved math practice yet");
@@ -91,8 +89,8 @@ test("teacher results refresh, search and access errors are recoverable", async 
   await page.getByLabel("Find a student").fill("wise");
   await expect(
     page
-      .getByRole("navigation", { name: "Student results navigation" })
-      .getByRole("link"),
+      .getByLabel("Selected student")
+      .getByRole("option", { name: "wiseowl", exact: true }),
   ).toHaveCount(1);
   await page.getByLabel("Find a student").fill("");
   await page.evaluate(() => localStorage.setItem("mock-denyResults", "yes"));

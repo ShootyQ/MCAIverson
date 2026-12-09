@@ -1,3 +1,5 @@
+import StudentAssignments, { useAssignmentCredits } from "./StudentAssignments";
+import type { Assignment } from "./learningModules";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, Flower2, Volume2, ArrowLeft, Sprout } from "lucide-react";
@@ -31,6 +33,7 @@ export default function SpellingGames() {
       game: WordGame;
       words: string[];
       id: string;
+      assignment?: Assignment;
     } | null>(null);
   const [player, setPlayer] = useState<Player | null>(null),
     [authReady, setAuthReady] = useState(false),
@@ -228,6 +231,20 @@ export default function SpellingGames() {
               </article>
             ))}
           </div>
+          {player && (
+            <StudentAssignments
+              uid={player.uid}
+              kind="words"
+              onLaunch={(a) =>
+                setRound({
+                  game: a.game as WordGame,
+                  words: reviewRound(a.words),
+                  id: crypto.randomUUID(),
+                  assignment: a,
+                })
+              }
+            />
+          )}
           {player && <TeacherWordResults uid={player.uid} student />}
         </>
       ) : (
@@ -237,8 +254,9 @@ export default function SpellingGames() {
           words={round.words}
           roundId={round.id}
           uid={player?.uid ?? null}
-          group={group}
-          listId={selected}
+          group={round.assignment?.group ?? group}
+          listId={round.assignment?.listId ?? selected}
+          assignment={round.assignment}
           onBack={() => setRound(null)}
         />
       )}
@@ -253,15 +271,18 @@ function WordRound({
   group,
   listId,
   onBack,
+  assignment,
 }: {
   game: WordGame;
   words: string[];
   roundId: string;
   uid: string | null;
+  assignment?: Assignment;
   group: "blue" | "red";
   listId: string;
   onBack: () => void;
 }) {
+  const credits = useAssignmentCredits(uid ?? "guest");
   const [index, setIndex] = useState(0),
     [results, setResults] = useState<WordAttempt[]>([]),
     [done, setDone] = useState(false);
@@ -307,7 +328,10 @@ function WordRound({
     const attempt = { ...result, word: words[index], game, listId, group };
     pending.current = attempt;
     setResults((r) => [...r, attempt]);
-    if (uid) void sync(attempt);
+    if (uid) {
+      if (assignment) credits.record(assignment.id, `${roundId}_${index}`);
+      void sync(attempt);
+    }
   }
   function next() {
     if (index === words.length - 1) setDone(true);
@@ -324,6 +348,15 @@ function WordRound({
         game === "detective" ? "Word Detective game" : "Letter Garden game"
       }
     >
+      {assignment && (
+        <p className="assignment-session">
+          From your teacher: <strong>{assignment.title}</strong> ·{" "}
+          {assignment.target
+            ? `Target: ${assignment.target} words`
+            : "Recommended practice"}
+        </p>
+      )}
+      {credits.feedback}
       <div className="word-round-top">
         <button
           className="button secondary"

@@ -19,14 +19,14 @@ test("approved Google account opens dashboard, survives reload, and signs out", 
   await page.goto("/teacher");
   await page.getByRole("button", { name: "Sign in with Google" }).click();
   await expect(
-    page.getByRole("heading", { name: "Every explorer, growing." }),
+    page.getByRole("heading", { name: "Class overview" }),
   ).toBeVisible();
   await expect(
     page.getByText("andrewpcarlson85@gmail.com", { exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Every explorer, growing." }),
+    page.getByRole("heading", { name: "Class overview" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(
@@ -67,7 +67,7 @@ test("Mrs. Iverson can sign in to the teacher area", async ({ page }) => {
   await page.goto("/teacher");
   await page.getByRole("button", { name: "Sign in with Google" }).click();
   await expect(
-    page.getByRole("heading", { name: "Student results", exact: true }),
+    page.getByRole("heading", { name: "Class overview", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("jiverson@minnetonkachristian.com", { exact: true }),

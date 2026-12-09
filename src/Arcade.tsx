@@ -1,3 +1,5 @@
+import StudentAssignments, { useAssignmentCredits } from "./StudentAssignments";
+import type { Assignment } from "./learningModules";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Rocket, Flag, Leaf, Orbit, ArrowRight } from "lucide-react";
@@ -198,6 +200,9 @@ function PlayerArcade({ player }: { player: Player }) {
     [engineKey, setEngineKey] = useState(0),
     [closing, setClosing] = useState(false),
     [snapshot, setSnapshot] = useState<ArcadeState>({});
+  const [assignment, setAssignment] = useState<Assignment | null>(null);
+  const assignmentRef = useRef<Assignment | null>(null);
+  const credits = useAssignmentCredits(player.uid);
   const gameRef = useRef<GameRoute>("play");
   const loadedRef = useRef(false);
   const launcher = useRef<HTMLButtonElement | null>(null);
@@ -208,7 +213,18 @@ function PlayerArcade({ player }: { player: Player }) {
     (game) => game.route === (activeGame ?? gameRef.current),
   )!;
   const report = summarizeMath(snapshot);
-  function launch(game: GameRoute, button: HTMLButtonElement) {
+  function launch(
+    game: GameRoute,
+    button: HTMLButtonElement,
+    assigned: Assignment | null = null,
+  ) {
+    if (assigned || assignmentRef.current) {
+      loadedRef.current = false;
+      setEngineLoaded(false);
+      setEngineKey((v) => v + 1);
+    }
+    assignmentRef.current = assigned;
+    setAssignment(assigned);
     launcher.current = button;
     gameRef.current = game;
     setClosing(false);
@@ -433,10 +449,23 @@ function PlayerArcade({ player }: { player: Player }) {
             type: "classroom-init",
             state: initial.current,
             game: gameRef.current,
+            assignment: assignmentRef.current
+              ? { tables: assignmentRef.current.tables }
+              : null,
           },
           location.origin,
         );
       }
+      if (
+        data.type === "attempt" &&
+        !frame.current?.closest("[hidden]") &&
+        assignmentRef.current &&
+        data.game ===
+          mathAdventures.find((g) => g.route === gameRef.current)?.id &&
+        typeof data.eventId === "string" &&
+        /^[a-zA-Z0-9_-]{1,80}$/.test(data.eventId)
+      )
+        credits.record(assignmentRef.current.id, data.eventId);
       if (data.type === "loaded") {
         loadedRef.current = true;
         setEngineLoaded(true);
@@ -499,6 +528,16 @@ function PlayerArcade({ player }: { player: Player }) {
       </div>
       {ready && (
         <>
+          {credits.feedback}
+          <StudentAssignments
+            uid={player.uid}
+            kind="math"
+            version={credits.version}
+            onLaunch={(a, button) => {
+              const route = mathAdventures.find((g) => g.id === a.game)?.route;
+              if (route && button) launch(route, button, a);
+            }}
+          />
           <section
             className="math-adventures"
             aria-labelledby="math-adventures-title"
@@ -585,7 +624,11 @@ function PlayerArcade({ player }: { player: Player }) {
         <ClassroomGameStage
           key={engineKey}
           active={activeGame !== null}
-          title={currentGame.title}
+          title={
+            assignment
+              ? `${currentGame.title} · ${assignment.title}`
+              : currentGame.title
+          }
           username={player.username}
           frame={frame}
           src={`${import.meta.env.BASE_URL}arcade/index.html?classroom=1`}

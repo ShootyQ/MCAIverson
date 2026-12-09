@@ -409,6 +409,7 @@ function fireLaser(target) {
 }
 
 function hitMonster(lane, target) {
+  window.classroomAttempt?.("earth");
   fireLaser(target);
   target.element.remove();
   targets.delete(lane);
@@ -432,6 +433,7 @@ function enterDigit(digit) {
     setDigits(value);
   } else {
     setDigits();
+    window.classroomAttempt?.("earth");
     get('feedback').textContent = `No monster matches ${value}. Try again!`;
   }
 }

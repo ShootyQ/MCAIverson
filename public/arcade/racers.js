@@ -417,6 +417,7 @@ const factRacers = (() => {
     const goal = String(question.a * question.b);
     const value = digits + digit;
     if (value === goal) {
+      window.classroomAttempt?.("race");
       const response = elapsed - questionTime;
       const bonus = Math.max(0, 1 - response / 7);
       speed = Math.min(topSpeed, Math.max(speed, .055) + .060 * bonus);
@@ -433,6 +434,7 @@ const factRacers = (() => {
     } else if (goal.startsWith(value)) {
       setDigits(value);
     } else {
+      window.classroomAttempt?.("race");
       hadMistake = true;
       setDigits();
       get('race-feedback').textContent = 'Try that fact again.';

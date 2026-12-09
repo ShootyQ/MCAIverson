@@ -63,6 +63,7 @@ test("detective uses meaning clues, hides the word for spelling, saves once, and
   await mockTeacherAuth(page, "andrewpcarlson85@gmail.com");
   await page.goto("/teacher");
   await page.getByRole("button", { name: "Sign in with Google" }).click();
+  await page.goto("/teacher/students/fox/words");
   await expect(page.locator(".teacher-word-results")).toContainText(
     "8 words practiced",
   );

@@ -1,7 +1,11 @@
+import { mockAssignments } from "./mockAssignments";
+import { mockUnhomework } from "./mockUnhomework";
 import { mockWordPractice } from "./mockWordPractice";
 import type { Page } from "@playwright/test";
 export async function mockArcadeService(page: Page) {
   await mockWordPractice(page);
+  await mockAssignments(page);
+  await mockUnhomework(page);
   await page.route("**/src/arcadeService.ts*", (route) =>
     route.fulfill({
       contentType: "application/javascript",

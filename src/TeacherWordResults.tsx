@@ -1,3 +1,4 @@
+import { studentWords, clearTeacherCache } from "./teacherData";
 import { useEffect, useState } from "react";
 import {
   loadWordAttempts,
@@ -20,7 +21,7 @@ export default function TeacherWordResults({
     setRows([]);
     setLoading(true);
     setError("");
-    loadWordAttempts(uid)
+    (student ? loadWordAttempts(uid) : studentWords(uid))
       .then((data) => {
         if (!disposed) setRows(data);
       })
@@ -44,7 +45,10 @@ export default function TeacherWordResults({
       </p>
       <button
         className="button secondary"
-        onClick={() => setRetry((n) => n + 1)}
+        onClick={() => {
+          clearTeacherCache();
+          setRetry((n) => n + 1);
+        }}
       >
         {student ? "Refresh my word practice" : "Refresh spelling results"}
       </button>

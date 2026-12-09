@@ -95,15 +95,12 @@ test("routes, external resources and teacher filters", async ({ page }) => {
   );
   await page.goto("/teacher");
   await page.getByRole("button", { name: "Sign in with Google" }).click();
-  await page
-    .getByText("Weekly progress demo · fictional students", { exact: true })
-    .click();
-  await expect(page.getByRole("button", { name: /Robin/ })).toBeVisible();
-  await page.getByRole("button", { name: "4th grade", exact: true }).click();
-  await page.getByRole("button", { name: /River/ }).click();
   await expect(
-    page.getByRole("heading", { name: "River’s trail · sample profile" }),
+    page.getByRole("heading", { name: "Class overview", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByText("Weekly progress demo · fictional students"),
+  ).toHaveCount(0);
   await page.goto("/missing");
   await expect(
     page.getByRole("link", { name: "Back to this week" }),
