@@ -299,3 +299,63 @@ test("keyboard return pauses play, preserves the session, and restores focus", a
   await page.getByText("Your math progress", { exact: true }).click();
   await expect(page.locator(".native-table-progress>div")).toHaveCount(12);
 });
+
+for (const table of [1, 6, 12])
+  test(`farm shuffles complete ${table}s sets afresh without repeats`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      let seed = 8675309;
+      Math.random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    });
+    await mockArcadeService(page);
+    await page.goto("/arcade");
+    await page.evaluate((table) => {
+      const fast: Record<string, number> = {};
+      for (let a = 1; a < table; a++)
+        for (let b = 1; b <= 12; b++) fast[`${a}x${b}`] = 5;
+      localStorage.setItem(
+        "mock-state:fox",
+        JSON.stringify({
+          revision: 0,
+          state: {
+            "multiply-arcade-farm-v1": JSON.stringify({ fast, rewards: 0 }),
+          },
+        }),
+      );
+    }, table);
+    await login(page);
+    await launch(page, "Multiplication Farm");
+    const f = page.frameLocator("iframe");
+    const rounds: number[][] = [];
+    for (let round = 0; round < 2; round++) {
+      const order: number[] = [];
+      for (let turn = 0; turn < 12; turn++) {
+        const text = (await f.locator("#farm-question").textContent())!;
+        const [a, b] = text.match(/\d+/g)!.map(Number);
+        expect(a).toBe(table);
+        order.push(b);
+        await f.locator("body").evaluate((_, answer) => {
+          for (const digit of String(answer)) {
+            const button = [
+              ...document.querySelectorAll<HTMLButtonElement>(
+                "#farm-keypad button",
+              ),
+            ].find((el) => el.textContent?.trim() === digit)!;
+            button.click();
+          }
+          document.getElementById("farm-check")!.click();
+        }, a * b);
+      }
+      expect([...order].sort((a, b) => a - b)).toEqual(
+        Array.from({ length: 12 }, (_, i) => i + 1),
+      );
+      expect(order).not.toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
+      rounds.push(order);
+    }
+    expect(rounds[1]).not.toEqual(rounds[0]);
+    expect(rounds[1][0]).not.toBe(rounds[0][11]);
+  });

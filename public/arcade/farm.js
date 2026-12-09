@@ -113,6 +113,7 @@ const multiplicationFarm = (() => {
   let turns = 0;
   const lastSeen = new Map();
   const repeatAfter = new Map();
+  let practiceBag = [];
   const raidDuration = 12000;
   let raid;
   let untilRaid = nextRaidDelay();
@@ -267,14 +268,26 @@ const multiplicationFarm = (() => {
   }
 
   function nextQuestion() {
-    const available = allFacts.filter((fact) => (!table || fact.a === table)
-      && (lastSeen.get(fact.key) ?? -3) <= turns - 3);
+    const available = allFacts.filter((fact) => !table || fact.a === table);
     const needsPractice = available.filter((fact) => fastCount(fact) < goal);
-    const pool = needsPractice.length ? needsPractice : available;
-    const due = needsPractice.find((fact) => repeatAfter.has(fact.key) && repeatAfter.get(fact.key) <= turns);
-    question = due ?? pool.sort((first, second) => {
-      return (lastSeen.get(first.key) ?? -1) - (lastSeen.get(second.key) ?? -1);
-    })[0];
+    const spaced = (fact) => (lastSeen.get(fact.key) ?? -3) <= turns - 3;
+    const pool = needsPractice.some(spaced) ? needsPractice : available;
+    const due = needsPractice.filter((fact) => spaced(fact)
+      && repeatAfter.has(fact.key) && repeatAfter.get(fact.key) <= turns);
+    // Deal a shuffled set without replacement, then shuffle a fresh set.
+    // Keep missed facts due for another try and avoid back-to-back repeats.
+    const keys = new Set(pool.map((fact) => fact.key));
+    practiceBag = practiceBag.filter((fact) => keys.has(fact.key));
+    if (!practiceBag.some(spaced)) {
+      practiceBag = [...pool];
+      for (let index = practiceBag.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [practiceBag[index], practiceBag[other]] = [practiceBag[other], practiceBag[index]];
+      }
+    }
+    question = sample(due) ?? practiceBag.find(spaced)
+      ?? sample(pool.filter((fact) => fact.key !== question?.key)) ?? pool[0];
+    practiceBag = practiceBag.filter((fact) => fact.key !== question.key);
     repeatAfter.delete(question.key);
     lastSeen.set(question.key, turns++);
     elapsed = 0;
@@ -333,6 +346,7 @@ const multiplicationFarm = (() => {
   }
 
   function startTable() {
+    practiceBag = [];
     table = numbers.find((number) => masteredCount(number) < numbers.length) ?? 0;
     updateProgress();
     if (!table) {
@@ -469,6 +483,7 @@ const multiplicationFarm = (() => {
   });
   get('farm-review').addEventListener('click', () => {
     table = 0;
+    practiceBag = [];
     get('farm-milestone').hidden = true;
     nextQuestion();
     updateProgress();
@@ -507,6 +522,7 @@ const multiplicationFarm = (() => {
     turns = 0;
     untilRaid = nextRaidDelay();
     farmScene.showPens();
+    practiceBag = [];
     lastSeen.clear();
     repeatAfter.clear();
     syncDecorations();
