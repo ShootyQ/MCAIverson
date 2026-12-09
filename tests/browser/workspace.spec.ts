@@ -266,3 +266,25 @@ test("published assignments allow detail edits, duplication, and archiving witho
     "ARCHIVED",
   );
 });
+
+test("assignment access errors stay distinct from zero and preserve other reports", async ({
+  page,
+}) => {
+  await teacher(page);
+  await page.evaluate(() => localStorage.setItem("mock-assignmentDeny", "yes"));
+  await page.getByRole("button", { name: "Refresh classroom" }).click();
+  await expect(page.locator(".workspace-stats")).toContainText(
+    "Assignment access unavailable",
+  );
+  await expect(page.getByRole("alert")).toContainText(
+    "Assignment access is not ready.",
+  );
+  await expect(page.locator(".class-overview-table")).toContainText(
+    "0/144 Farm facts",
+  );
+  await page.evaluate(() => localStorage.removeItem("mock-assignmentDeny"));
+  await page.getByRole("button", { name: "Refresh classroom" }).click();
+  await expect(page.locator(".workspace-stats")).toContainText(
+    "Assignment targets completed",
+  );
+});

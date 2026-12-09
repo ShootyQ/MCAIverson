@@ -307,10 +307,28 @@ export default function TeacherWorkspace() {
                     <span>Students with saved records</span>
                   </article>
                   <article>
-                    <strong>{summariesLoading ? "…" : completedCount}</strong>
-                    <span>Assignment targets completed</span>
+                    <strong>
+                      {summariesLoading
+                        ? "…"
+                        : assignments.some((r) => r.error)
+                          ? "—"
+                          : completedCount}
+                    </strong>
+                    <span>
+                      {assignments.some((r) => r.error)
+                        ? "Assignment access unavailable"
+                        : "Assignment targets completed"}
+                    </span>
                   </article>
                 </div>
+                {assignments.some((r) => r.error) && (
+                  <div className="auth-error" role="alert">
+                    <p>{assignments.find((r) => r.error)?.error}</p>
+                    <Link to="/teacher/management">
+                      Open Class management for database setup
+                    </Link>
+                  </div>
+                )}
                 <div className="section-heading">
                   <h2>Your class at a glance</h2>
                   <Link className="button primary" to="/teacher/assignments">
