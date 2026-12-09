@@ -2,9 +2,9 @@
 
 Imported from [ShootyQ/Multi](https://github.com/ShootyQ/Multi) at commit `c54a7869417a1565f927ae18bfa361d5c5ba73a5`. The source repository is unchanged.
 
-The `public/arcade` copy retains Earth Defense, Fact Racers, Multiplication Farm (including mastery and timed trials), Number Pinball, scene artwork, and game preferences. Detective, Garden of Giants, and Potion Kitchen remain the upstream “coming soon” cards.
+The `public/arcade` copy retains Earth Defense, Fact Racers, Multiplication Farm (including mastery and timed trials), Number Pinball, scene artwork, and game preferences. The classroom picker shows only the four playable games.
 
-Classroom changes: defer game startup until a signed-in student's saved state is loaded; replace the iframe's storage with a profile-scoped memory adapter; send game snapshots and explicit end-of-game results to the parent; add narrow-viewport header wrapping. The parent validates message origin and frame identity, validates payloads, and binds writes to Firebase's current UID. Scores remain client-submitted practice results, not cheat-proof assessments.
+Classroom changes: defer game startup until a signed-in student's saved state is loaded; replace the iframe's storage with a profile-scoped memory adapter; send game snapshots and explicit end-of-game results to the parent; replace the upstream hub with a React classroom picker and progress report. Games use a single viewport play area with classroom navigation, fonts, and cream/green controls. The page is locked during play, so there is no nested document scrolling. Back to games pauses the engine, returns focus to its launch button, and keeps the current game session available. Large paused-game dialogs can scroll independently when needed. The parent validates message origin and frame identity, validates payloads, and binds writes to Firebase's current UID. Scores remain client-submitted practice results, not cheat-proof assessments.
 
 ## Firebase setup required once
 

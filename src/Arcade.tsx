@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { Rocket, Flag, Leaf, Orbit, ArrowRight } from "lucide-react";
+import ClassroomGameStage from "./ClassroomGameStage";
+import { mathAdventures, type GameRoute } from "./mathAdventures";
+import { summarizeMath } from "./studentResults";
 import {
   observePlayerAuth,
   studentSignIn,
@@ -72,7 +76,7 @@ export default function Arcade() {
     <>
       <section className="page-title">
         <div className="eyebrow">YOUR MULTIPLICATION ADVENTURE</div>
-        <h1>Multiply Arcade</h1>
+        <h1>Math adventures</h1>
         <p>
           Four games. Your own farm. A little more confidence with every fact.
         </p>
@@ -135,7 +139,7 @@ export default function Arcade() {
             </form>
           ) : (
             <>
-              <div className="teacher-session">
+              <div className="teacher-session arcade-student-session">
                 <div>
                   <strong>{player?.username ?? "Signed-in account"}</strong>
                   <span>Student arcade · private class scoreboard</span>
@@ -186,7 +190,80 @@ function PlayerArcade({ player }: { player: Player }) {
     [status, setStatus] = useState("Loading your saved games…"),
     [scoreNotice, setScoreNotice] = useState(""),
     [scoreVersion, setScoreVersion] = useState(0),
-    [loadRetry, setLoadRetry] = useState(0);
+    [loadRetry, setLoadRetry] = useState(0),
+    [activeGame, setActiveGame] = useState<GameRoute | null>(null),
+    [hasLaunched, setHasLaunched] = useState(false),
+    [engineLoaded, setEngineLoaded] = useState(false),
+    [engineError, setEngineError] = useState(""),
+    [engineKey, setEngineKey] = useState(0),
+    [closing, setClosing] = useState(false),
+    [snapshot, setSnapshot] = useState<ArcadeState>({});
+  const gameRef = useRef<GameRoute>("play");
+  const loadedRef = useRef(false);
+  const launcher = useRef<HTMLButtonElement | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const currentGame = mathAdventures.find(
+    (game) => game.route === (activeGame ?? gameRef.current),
+  )!;
+  const report = summarizeMath(snapshot);
+  function launch(game: GameRoute, button: HTMLButtonElement) {
+    launcher.current = button;
+    gameRef.current = game;
+    setClosing(false);
+    if (engineError) {
+      setEngineKey((v) => v + 1);
+      setEngineLoaded(false);
+      loadedRef.current = false;
+    }
+    setEngineError("");
+    setHasLaunched(true);
+    setActiveGame(game);
+    if (loadedRef.current)
+      frame.current?.contentWindow?.postMessage(
+        { type: "classroom-play", game },
+        location.origin,
+      );
+  }
+  function backToGames() {
+    if (!loadedRef.current) {
+      setHasLaunched(false);
+      setActiveGame(null);
+      setClosing(false);
+      return;
+    }
+    setClosing(true);
+    frame.current?.contentWindow?.postMessage(
+      { type: "classroom-close" },
+      location.origin,
+    );
+    closeTimer.current = setTimeout(() => {
+      setHasLaunched(false);
+      setActiveGame(null);
+      setEngineLoaded(false);
+      loadedRef.current = false;
+      setClosing(false);
+    }, 2500);
+  }
+  function queueState(state: ArcadeState) {
+    initial.current = state;
+    setSnapshot(state);
+    latest.current = state;
+    setStatus("Saving your game…");
+    try {
+      localStorage.setItem(
+        pendingKey,
+        JSON.stringify({ state, revision: revision.current }),
+      );
+    } catch {
+      setError(
+        "This browser cannot keep an offline backup. Keep the tab open until your game is saved.",
+      );
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void flush(), 800);
+  }
   const pendingKey = `mca-arcade-pending:${player.uid}`;
   const scoreKey = `mca-arcade-results:${player.uid}`;
   const scoreQueue = useRef<
@@ -317,6 +394,7 @@ function PlayerArcade({ player }: { player: Player }) {
             }
           if (Object.keys(scoreQueue.current).length) void flushScores();
         } catch {}
+        setSnapshot(initial.current);
         setReady(true);
         setStatus(
           latest.current
@@ -336,6 +414,7 @@ function PlayerArcade({ player }: { player: Player }) {
       cancelled = true;
       mounted.current = false;
       clearTimeout(timer.current);
+      clearTimeout(closeTimer.current);
       void flush();
     };
   }, [player.uid, loadRetry]);
@@ -350,25 +429,28 @@ function PlayerArcade({ player }: { player: Player }) {
       const data = event.data;
       if (data.type === "ready") {
         frame.current?.contentWindow?.postMessage(
-          { type: "classroom-init", state: initial.current },
+          {
+            type: "classroom-init",
+            state: initial.current,
+            game: gameRef.current,
+          },
           location.origin,
         );
       }
-      if (data.type === "state" && validState(data.state)) {
-        latest.current = data.state;
-        setStatus("Saving your game…");
-        try {
-          localStorage.setItem(
-            pendingKey,
-            JSON.stringify({ state: data.state, revision: revision.current }),
-          );
-        } catch {
-          setError(
-            "This browser cannot keep an offline backup. Keep the tab open until your game is saved.",
-          );
-        }
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => void flush(), 800);
+      if (data.type === "loaded") {
+        loadedRef.current = true;
+        setEngineLoaded(true);
+        setEngineError("");
+      }
+      if (data.type === "state" && validState(data.state))
+        queueState(data.state);
+      if (data.type === "leave" && validState(data.state)) {
+        clearTimeout(closeTimer.current);
+        if (JSON.stringify(data.state) !== JSON.stringify(initial.current))
+          queueState(data.state);
+        void flush();
+        setActiveGame(null);
+        setClosing(false);
       }
       if (
         data.type === "result" &&
@@ -386,7 +468,9 @@ function PlayerArcade({ player }: { player: Player }) {
         void flushScores();
       }
       if (data.type === "error")
-        setError("A game file could not load. Reload the arcade to try again.");
+        setEngineError(
+          "This game could not load. Reload it, or return to choose another adventure.",
+        );
     }
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
@@ -414,13 +498,109 @@ function PlayerArcade({ player }: { player: Player }) {
         )}
       </div>
       {ready && (
-        <iframe
-          key={loadRetry}
-          ref={frame}
-          className="arcade-frame"
-          src={`${import.meta.env.BASE_URL}arcade/index.html`}
-          title={`${player.username}’s multiplication games`}
-          allow="fullscreen"
+        <>
+          <section
+            className="math-adventures"
+            aria-labelledby="math-adventures-title"
+          >
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">
+                  A LITTLE PRACTICE, A LOT OF POSSIBILITY
+                </div>
+                <h2 id="math-adventures-title">Choose your math adventure.</h2>
+                <p>
+                  Practice the 1–12 times tables in a way that feels like you.
+                </p>
+              </div>
+              <span className="math-adventure-note">Learn. Play. Grow.</span>
+            </div>
+            <div className="math-game-grid">
+              {mathAdventures.map((game) => {
+                const Icon = {
+                  rocket: Rocket,
+                  flag: Flag,
+                  leaf: Leaf,
+                  orbit: Orbit,
+                }[game.icon];
+                return (
+                  <article
+                    className={`math-game-card tone-${game.tone}`}
+                    key={game.route}
+                  >
+                    <span className="math-game-icon">
+                      <Icon size={30} />
+                    </span>
+                    <span className="eyebrow">{game.tag}</span>
+                    <h3>{game.title}</h3>
+                    <p>{game.description}</p>
+                    <button
+                      className="button primary"
+                      onClick={(event) =>
+                        launch(game.route, event.currentTarget)
+                      }
+                    >
+                      Play {game.title}
+                      <ArrowRight size={16} />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+          <details className="native-math-progress">
+            <summary>Your math progress</summary>
+            <div className="result-stats">
+              <div>
+                <strong>{report.farmMastered}/144</strong>
+                <span>Farm facts mastered</span>
+              </div>
+              <div>
+                <strong>{report.arcadeGoals}/144</strong>
+                <span>Arcade practice goals met</span>
+              </div>
+              <div>
+                <strong>{report.animalsEarned}</strong>
+                <span>Farm animals earned</span>
+              </div>
+            </div>
+            <p>
+              Farm facts grow through five fast, unaided correct answers. Earth
+              Defense and Fact Racers share a goal of two independent answers
+              for each fact.
+            </p>
+            <div className="native-table-progress">
+              {report.tables.map((table) => (
+                <div key={table.table}>
+                  <strong>{table.table}s</strong>
+                  <span>Farm: {table.farmMastered}/12 mastered</span>
+                  <span>Arcade: {table.arcadeGoals}/12 goals met</span>
+                </div>
+              ))}
+            </div>
+          </details>
+        </>
+      )}
+      {hasLaunched && (
+        <ClassroomGameStage
+          key={engineKey}
+          active={activeGame !== null}
+          title={currentGame.title}
+          username={player.username}
+          frame={frame}
+          src={`${import.meta.env.BASE_URL}arcade/index.html?classroom=1`}
+          loaded={engineLoaded}
+          error={engineError}
+          status={status}
+          closing={closing}
+          onBack={backToGames}
+          onRetry={() => {
+            loadedRef.current = false;
+            setEngineLoaded(false);
+            setEngineError("");
+            setEngineKey((v) => v + 1);
+          }}
+          returnFocus={launcher}
         />
       )}
       <p role="status" className="fine-print">

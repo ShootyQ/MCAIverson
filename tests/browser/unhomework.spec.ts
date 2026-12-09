@@ -6,7 +6,9 @@ async function login(page: Page, username: string) {
   await page.getByLabel("Username", { exact: true }).fill(username);
   await page.getByLabel("Password", { exact: true }).fill("classroom123");
   await page.getByRole("button", { name: "Sign in to play" }).click();
-  await expect(page.locator("iframe")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Choose your math adventure." }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "This Week", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "I did this", exact: true }).first(),

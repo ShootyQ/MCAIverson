@@ -1679,15 +1679,6 @@ html {
   flex: 1;
   overflow-wrap: anywhere;
 }
-.arcade-frame {
-  width: 100%;
-  height: 950px;
-  height: max(850px, 95dvh);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #10101b;
-  display: block;
-}
 .arcade-save {
   margin: 20px 0;
 }
@@ -1768,9 +1759,6 @@ html {
     flex-wrap: wrap;
     gap: 10px;
   }
-  .arcade-frame {
-    height: 1000px;
-  }
   .score-filters {
     flex-direction: column;
     align-items: stretch;
@@ -1782,11 +1770,6 @@ html {
     padding: 18px;
     gap: 12px;
   }
-}
-.arcade-frame {
-  height: calc(100dvh - 24px);
-  min-height: 600px;
-  max-height: 1000px;
 }
 .score-table-options {
   margin: 20px 0;
@@ -2337,5 +2320,273 @@ html {
   }
   .class-unhomework > .white-panel {
     padding: 16px;
+  }
+}
+
+/* Math adventures use the classroom page's normal document flow. */
+.arcade-student-session {
+  margin-top: 0;
+  background: #eef3e5;
+}
+.math-adventures {
+  margin: 28px 0;
+}
+.math-adventure-note {
+  font-family: "Lora", serif;
+  font-style: italic;
+  color: #61744c;
+  white-space: nowrap;
+}
+.math-game-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.math-game-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px;
+  border: 1px solid #d9e3cd;
+  border-radius: 11px;
+  background: #eff4e6;
+  min-width: 0;
+}
+.math-game-card.tone-sky {
+  background: #edf3f4;
+  border-color: #d5e2e4;
+}
+.math-game-card.tone-gold {
+  background: #faf1df;
+  border-color: #e8ddc4;
+}
+.math-game-card.tone-lilac {
+  background: #f0edf6;
+  border-color: #ddd8e9;
+}
+.math-game-icon {
+  display: grid;
+  place-items: center;
+  width: 57px;
+  height: 57px;
+  border-radius: 16px;
+  background: #ffffffa0;
+  color: #55724a;
+  margin-bottom: 22px;
+}
+.tone-sky .math-game-icon {
+  color: #477684;
+}
+.tone-gold .math-game-icon {
+  color: #92702d;
+}
+.tone-lilac .math-game-icon {
+  color: #76638e;
+}
+.math-game-card h3 {
+  font-size: 29px;
+  margin: 12px 0;
+}
+.math-game-card p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #55624d;
+  max-width: 390px;
+  flex: 1;
+}
+.math-game-card .button {
+  margin-top: 12px;
+  min-height: 46px;
+}
+.native-math-progress {
+  margin: 30px 0;
+  padding: 20px 24px;
+  background: #fffefa;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.native-math-progress summary {
+  font-family: "Lora", serif;
+  font-size: 23px;
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 7px;
+}
+.native-math-progress p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.native-math-progress .result-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.native-table-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.native-table-progress > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px;
+  background: #f0f4e7;
+  border-radius: 7px;
+}
+.native-table-progress strong {
+  font-size: 19px;
+}
+.native-table-progress span {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.classroom-game-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #faf9f4;
+  height: 100dvh;
+  overflow: hidden;
+}
+.classroom-game-stage[hidden] {
+  display: none !important;
+}
+.classroom-play-header {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 10px 22px;
+  border-bottom: 1px solid #d5dfca;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: nowrap;
+  min-height: 76px;
+  background: #faf9f4;
+}
+.classroom-play-header .button {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+.classroom-play-title {
+  min-width: 0;
+  flex: 1;
+}
+.classroom-play-title > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 8px;
+  letter-spacing: 1.8px;
+  font-weight: 700;
+  color: #62764e;
+}
+.classroom-play-title h2 {
+  font-size: 24px;
+  margin: 7px 0 0;
+}
+.classroom-play-account {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+  font-size: 12px;
+  min-width: 0;
+}
+.classroom-play-account strong {
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+.classroom-play-account span {
+  font-size: 10px;
+  color: #526449;
+}
+.classroom-play-surface {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.classroom-engine {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #f6f7ed;
+}
+.classroom-game-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  background: #faf9f4;
+  text-align: center;
+}
+@media (max-width: 800px) {
+  .native-table-progress {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .classroom-play-header {
+    gap: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .math-game-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .math-game-card {
+    padding: 24px;
+  }
+  .math-game-card h3 {
+    font-size: 27px;
+  }
+  .math-adventure-note {
+    display: none;
+  }
+  .native-math-progress {
+    padding: 19px;
+  }
+  .native-table-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .native-math-progress .result-stats {
+    grid-template-columns: 1fr;
+  }
+  .classroom-play-header {
+    padding: 8px 12px;
+    gap: 12px;
+    min-height: 64px;
+  }
+  .classroom-play-header .button {
+    font-size: 10px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .classroom-play-title > span {
+    font-size: 6px;
+    letter-spacing: 1px;
+  }
+  .classroom-play-title h2 {
+    font-size: 18px;
+  }
+  .classroom-play-account {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .classroom-play-header {
+    min-height: 54px;
+    padding-block: 5px;
+  }
+  .classroom-play-title h2 {
+    font-size: 20px;
+    margin-top: 3px;
+  }
+  .classroom-play-title > span {
+    font-size: 7px;
   }
 }
