@@ -2590,3 +2590,274 @@ html {
     font-size: 7px;
   }
 }
+
+/* Word games stay in the classroom document, with large touch targets. */
+.word-account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 24px;
+  padding: 20px;
+  line-height: 1.6;
+}
+.word-account span {
+  flex: 1;
+  min-width: 180px;
+}
+.word-list-caption {
+  margin: 22px 0;
+  line-height: 1.6;
+}
+.word-game-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 28px 0 50px;
+}
+.word-game-card {
+  padding: 32px;
+  border: 1px solid #d3dfca;
+  border-radius: 14px;
+  background: #edf3e5;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 18px;
+}
+.word-game-card.detective {
+  background: #edf3f5;
+  border-color: #cddfe5;
+}
+.word-game-card h2 {
+  font-size: 32px;
+  margin: 0;
+}
+.word-game-card p {
+  line-height: 1.8;
+  flex: 1;
+}
+.word-game-card .eyebrow {
+  margin: 0;
+}
+.word-round {
+  padding: 28px;
+  background: #fffefa;
+  border: 1px solid #d3dfca;
+  border-radius: 14px;
+  margin-bottom: 40px;
+}
+.word-round-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  color: #53634e;
+}
+.word-round > h2 {
+  text-align: center;
+  font-size: 38px;
+  margin: 32px 0 20px;
+}
+.word-challenge,
+.word-finish,
+.word-next {
+  max-width: 720px;
+  margin: 20px auto;
+  text-align: center;
+}
+.word-challenge h3 {
+  font-size: 26px;
+  line-height: 1.4;
+}
+.word-clue {
+  font-family: "Lora", serif;
+  font-size: 22px;
+  line-height: 1.7;
+  padding: 24px;
+  background: #f0f4e9;
+  border-radius: 10px;
+  margin: 24px 0;
+}
+.word-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 28px 0;
+}
+.word-choices .button {
+  font-size: 20px;
+  min-height: 64px;
+  overflow-wrap: anywhere;
+}
+.word-challenge form {
+  display: grid;
+  gap: 20px;
+  max-width: 420px;
+  margin: 24px auto;
+}
+.word-challenge label {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+.word-challenge input {
+  width: 100%;
+  padding: 14px;
+  font-size: 24px;
+  border: 1px solid #8ba278;
+  border-radius: 8px;
+  background: white;
+  color: #294f40;
+}
+.word-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+.letter-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 26px auto;
+  max-width: 620px;
+}
+.letter-tile {
+  width: 54px;
+  height: 58px;
+  border: 1px solid #8fa476;
+  border-radius: 8px;
+  background: #f5efd8;
+  box-shadow: 0 3px 0 #d6d8ba;
+  color: #294f40;
+  font-size: 28px;
+  font-family: "Lora", serif;
+  cursor: pointer;
+}
+.letter-tile:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+  cursor: default;
+}
+.letter-answer {
+  border-bottom: 2px solid #a1b48c;
+  min-height: 64px;
+  font-size: 32px;
+  letter-spacing: 4px;
+  padding: 16px 8px;
+  overflow-wrap: anywhere;
+}
+.garden-scene {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(10px, 4vw, 30px);
+  min-height: 120px;
+  background: linear-gradient(#edf5ed, #eff4df);
+  border-bottom: 10px solid #c7b596;
+  border-radius: 10px;
+  margin: 20px 0;
+  color: #69864e;
+  padding-top: 20px;
+}
+.garden-scene svg {
+  height: 65px;
+  width: 45px;
+}
+.garden-scene.bloomed {
+  color: #8b506e;
+}
+.garden-scene.bloomed svg {
+  height: 85px;
+}
+.word-feedback {
+  background: #edf3e5;
+  padding: 22px;
+  border-radius: 10px;
+  line-height: 1.8;
+  font-weight: 600;
+}
+.word-next {
+  border-top: 1px solid #d9e3cd;
+  padding-top: 20px;
+}
+.word-next > button {
+  margin: 8px;
+}
+.word-result-list {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+  margin: 24px 0;
+}
+.word-result-list > div {
+  border: 1px solid #d9e3cd;
+  border-radius: 8px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.word-result-list strong,
+.word-result-list span {
+  display: block;
+  margin-bottom: 8px;
+}
+.word-result-list span,
+.word-result-list time {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #53634e;
+}
+.word-result-list p {
+  line-height: 1.7;
+  margin: 10px 0;
+}
+.student-learning-reports {
+  min-width: 0;
+  display: grid;
+  gap: 24px;
+}
+.teacher-word-results p {
+  line-height: 1.8;
+}
+.teacher-word-results summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+}
+@media (max-width: 600px) {
+  .word-game-cards {
+    grid-template-columns: 1fr;
+  }
+  .word-game-card {
+    padding: 24px;
+  }
+  .word-round {
+    padding: 18px;
+  }
+  .word-round > h2 {
+    font-size: 30px;
+  }
+  .word-clue {
+    font-size: 19px;
+    padding: 18px;
+  }
+  .word-choices {
+    grid-template-columns: 1fr;
+  }
+  .letter-tile {
+    width: 46px;
+    height: 52px;
+  }
+  .letter-answer {
+    font-size: 24px;
+    letter-spacing: 2px;
+  }
+  .word-round-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

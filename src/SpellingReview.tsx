@@ -45,6 +45,12 @@ export default function SpellingReview() {
         <p>
           Visit a past list, choose your group, and keep familiar words fresh.
         </p>
+        <Link
+          className="button primary"
+          to={`/word-play?list=${selected}&group=${group}`}
+        >
+          Play Word Detective & Letter Garden
+        </Link>
         <Link className="text-link" to="/">
           Back to this week
         </Link>

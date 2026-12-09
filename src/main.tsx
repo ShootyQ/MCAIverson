@@ -59,6 +59,7 @@ const icons = {
   heart: Heart,
   star: Star,
 };
+const SpellingGames = React.lazy(() => import("./SpellingGames"));
 const SpellingReview = React.lazy(() => import("./SpellingReview"));
 const Unhomework = React.lazy(() => import("./Unhomework"));
 const TeacherUnhomework = React.lazy(() => import("./TeacherUnhomework"));
@@ -145,13 +146,13 @@ function App() {
         <div className="demo-note">
           <Sparkles size={14} />
           <span>
-            {location.pathname === "/arcade" ? (
-              "Math games and un-homework choices save to your signed-in classroom profile."
+            {["/arcade", "/word-play"].includes(location.pathname) ? (
+              "Math games, word games, and un-homework choices save to your signed-in classroom profile."
             ) : (
               <>
-                {week.sample ? "Sample weekly content · " : ""}Un-homework and
-                Math Arcade save to student accounts. Verse and weekly spelling
-                checkoffs remain a demo.
+                {week.sample ? "Sample weekly content · " : ""}Un-homework, word
+                games, and Math Arcade save to student accounts. Verse and
+                weekly spelling checkoffs remain a demo.
               </>
             )}
           </span>
@@ -382,6 +383,16 @@ function App() {
                   </a>
                 </section>
               </>
+            }
+          />
+          <Route
+            path="/word-play"
+            element={
+              <React.Suspense
+                fallback={<p role="status">Opening word games…</p>}
+              >
+                <SpellingGames />
+              </React.Suspense>
             }
           />
           <Route
@@ -678,6 +689,12 @@ function Spelling({
           >
             Review past spelling lists <ArrowRight size={15} />
           </Link>
+          <Link
+            className="text-link spelling-history-link"
+            to={`/word-play?group=${group}`}
+          >
+            Play spelling & vocabulary games <ArrowRight size={15} />
+          </Link>
         </>
       ) : finished ? (
         <div className="game-finish">
@@ -816,6 +833,12 @@ function Learn({
         to={`/spelling?group=${group}`}
       >
         Spelling review · past weeks and bonus words <ArrowRight size={16} />
+      </Link>
+      <Link
+        className="spelling-review-invitation button primary"
+        to={`/word-play?group=${group}`}
+      >
+        Word Detective & Letter Garden <ArrowRight size={16} />
       </Link>
       <GroupPicker group={group} setGroup={setGroup} />
       <Link className="arcade-invitation" to="/arcade">

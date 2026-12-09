@@ -29,6 +29,22 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
       allow update: if teacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
         && request.resource.data.active is bool;
+      match /wordPractice/{attemptId} {
+        allow read: if teacher() || owner(uid);
+        allow create: if owner(uid)
+          && attemptId.matches('^[a-zA-Z0-9_-]{1,80}$')
+          && request.resource.data.keys().hasOnly(['word','game','listId','group','spellingCorrect','meaningCorrect','assisted','updatedAt'])
+          && request.resource.data.keys().hasAll(['word','game','listId','group','spellingCorrect','meaningCorrect','assisted','updatedAt'])
+          && request.resource.data.word is string && request.resource.data.word.size() > 0 && request.resource.data.word.size() <= 40
+          && request.resource.data.game in ['detective','garden']
+          && request.resource.data.listId is string && request.resource.data.listId.size() > 0 && request.resource.data.listId.size() <= 40
+          && request.resource.data.group in ['blue','red']
+          && request.resource.data.spellingCorrect is bool
+          && request.resource.data.meaningCorrect is bool
+          && (request.resource.data.game != 'garden' || request.resource.data.meaningCorrect == false)
+          && request.resource.data.assisted is bool
+          && request.resource.data.updatedAt == request.time;
+      }
       match /unhomework/{weekId} {
         function validChoiceAt(choices, index) {
           return choices.size() <= index || (choices[index] is string && choices[index].size() <= 100);

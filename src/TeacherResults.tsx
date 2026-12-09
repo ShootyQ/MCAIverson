@@ -1,3 +1,4 @@
+import TeacherWordResults from "./TeacherWordResults";
 import { useEffect, useState } from "react";
 import { Link, useMatch } from "react-router-dom";
 import { listPlayers, loadStudentResults, arcadeError } from "./arcadeService";
@@ -59,10 +60,7 @@ export default function TeacherResults() {
         <div>
           <div className="eyebrow">ONE STUDENT, THEIR OWN LEARNING PATH</div>
           <h2 id="student-results-title">Student results</h2>
-          <p>
-            See saved multiplication practice and personal bests. More learning
-            activities can join this view as they’re added.
-          </p>
+          <p>See saved math practice, spelling games, and personal bests.</p>
         </div>
         <button
           className="button secondary"
@@ -130,10 +128,16 @@ export default function TeacherResults() {
               ) && <p>No matching students.</p>}
             </aside>
             {selected ? (
-              <StudentReport
-                key={`${selected.uid}:${refresh}`}
-                player={selected}
-              />
+              <div className="student-learning-reports">
+                <StudentReport
+                  key={`${selected.uid}:${refresh}`}
+                  player={selected}
+                />
+                <TeacherWordResults
+                  key={`words:${selected.uid}:${refresh}`}
+                  uid={selected.uid}
+                />
+              </div>
             ) : (
               <div className="white-panel">
                 <h3>Student profile not found</h3>

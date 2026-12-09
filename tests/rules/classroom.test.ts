@@ -295,3 +295,50 @@ test("un-homework marks are private per student and week; teachers can read but 
     ),
   );
 });
+
+test("spelling attempts belong to their student and are immutable bounded practice records", async () => {
+  const attempt = {
+    word: "School",
+    game: "detective",
+    listId: "2026-12-07",
+    group: "blue",
+    spellingCorrect: true,
+    meaningCorrect: true,
+    assisted: false,
+    updatedAt: serverTimestamp(),
+  };
+  const path = ["players", "fox", "wordPractice", "round_0"] as const;
+  await assertSucceeds(setDoc(doc(student(), ...path), attempt));
+  await assertSucceeds(getDoc(doc(student(), ...path)));
+  await assertSucceeds(
+    getDocs(collection(teacher(), "players", "fox", "wordPractice")),
+  );
+  await assertFails(getDoc(doc(student("owl"), ...path)));
+  await assertFails(
+    getDoc(doc(env.unauthenticatedContext().firestore(), ...path)),
+  );
+  await assertFails(setDoc(doc(student("owl"), ...path), attempt));
+  await assertFails(
+    setDoc(doc(student(), ...path), { ...attempt, spellingCorrect: false }),
+  );
+  for (const patch of [
+    { word: "x".repeat(41) },
+    { game: "other" },
+    { group: "other" },
+    { assisted: "no" },
+    { extra: true },
+    { game: "garden", meaningCorrect: true },
+  ])
+    await assertFails(
+      setDoc(doc(student(), "players", "fox", "wordPractice", "bad"), {
+        ...attempt,
+        ...patch,
+      }),
+    );
+  await assertFails(
+    setDoc(
+      doc(student("inactive"), "players", "inactive", "wordPractice", "new"),
+      attempt,
+    ),
+  );
+});
